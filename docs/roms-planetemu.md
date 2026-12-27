@@ -1,0 +1,244 @@
+# Téléchargement des ROMs depuis Planet Emulation
+
+Source utilisée : [Planet Emulation](https://www.planetemu.net/) (site
+français, téléchargement par formulaire `POST /download/rom`).
+
+Téléversement du 25 décembre 2026 (index du site daté du 25-26/03/2026).
+Les fichiers sont déposés dans la bibliothèque locale `~/ROMs/<plateforme>/`
+(dossier ignoré par Git, hors dépôt).
+
+## Catégories interrogées
+
+| Machine | Catégorie Planet Emulation |
+| --- | --- |
+| Amiga | Commodore Amiga - Games - [ADF] |
+| Atari ST | Atari ST - Games - [ST] |
+| NES | Nintendo - Nintendo Entertainment System |
+| Super Nintendo | Nintendo - Super Nintendo Entertainment System |
+| Mega Drive | Sega - Mega Drive - Genesis |
+| Master System | Sega - Master System - Mark III |
+| Game Boy | Nintendo - Game Boy (`/roms/nintendo-game-boy`) |
+
+Les index complets des catégories (slug → nom affiché) sont reconstruits via
+le proxy `r.jina.ai` quand Cloudflare challenge les pages dynamiques du site
+(voir « Reproduction »).
+
+## Résultat du téléchargement
+
+Chaque jeu est dans un dossier `~/ROMs/<plateforme>/<Jeu>/`. Les jeux
+multi-disques ont reçu un fichier `.m3u` listant les disques dans l'ordre
+(même principe que `Le Manoir de Mortevielle.m3u` existant) ; depuis la salve
+« emblématiques », `cdp-download.mjs` génère ces `.m3u` automatiquement.
+
+### Salve « emblématiques » (Amiga, Atari ST, NES — décembre 2026)
+
+21 titres emblématiques supplémentaires (10 Amiga, 10 Atari ST, 10 NES, dont
+3 doublons de titres déjà présents sur une autre machine), téléchargés via
+`scripts/selection-emblematiques.tsv` + `scripts/ids-emblematiques.tsv`
+(ids extraits par `scripts/ids-via-jina.sh`, puis
+`node scripts/cdp-download.mjs …`). Sélection détaillée dans
+[liste-jeux.md](liste-jeux.md).
+
+Points remarquables :
+
+- **Metroid (NES, Europe)** : retirée par DMCA → remplacée par Bionic
+  Commando, Double Dragon III et Duck Hunt.
+- Les multi-disques (Another World FR, Lemmings, Monkey Island FR ×4,
+  Shadow of the Beast, Turrican II, Bubble and Squeak côté Amiga ;
+  Another World, Prince of Persia, Lotus côté ST) ont reçu un `.m3u`.
+- Deux bugs corrigés dans `cdp-download.mjs` au passage : le comptage de
+  « déjà présent » ignorait les disques suivants d'un même jeu, et la clé de
+  comptage entrait en collision entre plateformes pour un titre existant sur
+  deux machines (Another World, Prince of Persia, Lemmings, Lotus).
+- Piège renouvelé : la sélection sans newline final faisait sauter la
+  dernière ligne (`read` bash) → toujours terminer les TSV par un newline.
+
+### Amiga (31 fichiers ADF)
+
+| Jeu | Version choisie | Disques |
+| --- | --- | --- |
+| Sensible World of Soccer '95-'96 | Renegade 1995 [cr QTX] | 2 |
+| Alien Breed (v1.3, 1991) | Team 17 (Story Disk + Game Disks) | 3 |
+| Alien Breed - Special Edition 92 | Team 17 [cr Flashtro] | 2 |
+| Alien Breed II - The Horror Continues | Team 17 [cr FLT] | 3 |
+| Alien Breed - Tower Assault | Team 17 [cr DLT] | 4 |
+| Ruff 'n' Tumble | Renegade 1994 [cr PDX] | 2 |
+| Jim Power in Mutant Planet | Loriciel 1992 [cr FLT] | 2 |
+| Flashback | Delphine / U.S. Gold **FR** [cr Interpol] | 4 |
+| Body Blows | Team 17 [cr CSL] | 4 |
+| The Chaos Engine | Renegade 1993 [cr Flashtro] | 2 |
+| MicroProse Golf v1.3 | MicroProse [cr FLT] | 3 |
+
+Notes :
+
+- La liste demandait « Sensible World of Soccer » sans millésime : la version
+  '95-'96 (la plus répandue) a été choisie. La version originale 1994 (bêta)
+  existe aussi sur le site si besoin.
+- Flashback : version française préférée (quatre disques).
+- Les versions 3D d'Alien Breed (exclues dans [liste-jeux.md](liste-jeux.md))
+  n'ont pas été téléchargées.
+
+### Atari ST (9 fichiers ST)
+
+| Jeu | Version choisie | Disques |
+| --- | --- | --- |
+| Les Voyageurs du Temps (Future Wars) | Delphine **FR** [cr Maxi] | 3 |
+| Action Fighter | Firebird [cr Replicants] | 1 |
+| Eliminator | Hewson 1987 (original, non cracké) | 1 |
+| Vroom | Lankhor 1991 (original, non cracké) | 1 |
+| Arkanoid II - Revenge of Doh | Imagine 1988 (original, non cracké) | 1 |
+| Epic | Ocean 1992 [cr Elite] | 2 |
+
+Notes :
+
+- **Epic (1992)(Ocean)** correspond probablement au jeu spatial recherché
+  (lien MobyGames dans [liste-jeux.md](liste-jeux.md)) ; à confirmer en
+  lançant le jeu.
+- Éliminator, Vroom et Arkanoid II sont des disquettes unique sans crack
+  nécessaire au démarrage.
+
+### NES (6 fichiers NES, édition Europe)
+
+| Jeu | Version |
+| --- | --- |
+| Castlevania | Europe |
+| Super Mario Bros. | Europe |
+| Super Mario Bros. 2 | Europe |
+| Super Mario Bros. 3 | Europe |
+| Mega Man 2 | Europe |
+| Double Dragon II - The Revenge | Europe |
+
+**Legend of Zelda manque** : toutes les versions (1 et 2, Europe, USA,
+Virtual Console, collections) sont retirées du site « à la demande des ayants
+droits » (notice DMCA). À obtenir autrement ou à remplacer plus tard.
+
+### Master System (12 fichiers SMS)
+
+Éditions Europe / USA (aucune édition France sur le site pour ces titres).
+Index complet reconstruit et persisté : `scripts/data/index-mastersystem.tsv`
+(700 entrées — la catégorie tient sur une seule page, la pagination par
+lettre ne rapporte rien de plus). Sélection dans
+[liste-jeux.md](liste-jeux.md#master-system) ; fichiers dans
+`~/ROMs/mastersystem/<Jeu>/`.
+
+```bash
+node scripts/cdp-download.mjs scripts/selection-roms-mastersystem.tsv scripts/ids-roms-mastersystem.tsv
+```
+
+### Game Boy (12 fichiers GB)
+
+Éditions Europe / World (Link's Awakening en version **FR**). Index complet
+reconstruit et persisté : `scripts/data/index-game-boy.tsv` (1 958 entrées).
+Sélection dans [liste-jeux.md](liste-jeux.md#game-boy) ; fichiers dans
+`~/ROMs/gameboy/<Jeu>/`. Core : **gambatte** (installé depuis les nightlies
+Libretro `apple/osx/arm64` dans
+`~/Library/Application Support/RetroArch/cores/`).
+
+```bash
+node scripts/cdp-download.mjs scripts/selection-roms-gameboy.tsv scripts/ids-roms-gameboy.tsv
+```
+
+### Super Nintendo (28 fichiers SNES)
+
+Éditions Europe / France privilégiées (Secret of Mana FR, ActRaiser FR,
+Yoshi's Island et Super Metroid en FR/DE/ES) ; USA sinon (Chrono Trigger,
+Illusion of Gaia, Kirby Super Star, SimAnt).
+
+Retirées par DMCA (impossibles à télécharger) : Zelda - A Link to the Past,
+Donkey Kong Country 1/2/3, F-Zero.
+
+Détail de la sélection : [liste-jeux.md](liste-jeux.md#super-nintendo).
+
+### Mega Drive (30 fichiers MD)
+
+Éditions Europe / France privilégiées (Comix Zone, Probotector et Landstalker
+en FR/DE/ES) ; USA/World sinon.
+
+Détail de la sélection : [liste-jeux.md](liste-jeux.md#mega-drive).
+
+## Reproduction
+
+Le site pagine ses listes par lettre (`/roms/<catégorie>?page=A` … `Z`) ;
+chaque page de ROM contient un formulaire de téléchargement (identifiant
+numérique). Deux protections Cloudflare compliquent le scraping :
+
+- **HTTP 429** : limite de débit → le script met en pause et réessaie.
+- **HTTP 403 « Just a moment... »** : challenge JS sur les pages dynamiques
+  (`/rom/…`, `/roms/…`, `POST /download/rom`) quand le quota par IP est
+  atteint ; les pages mises en cache (`/machine/…`, `/recherche/…`) passent.
+  Contournement : le proxy `https://r.jina.ai/<url>` avec l'en-tête
+  `X-Return-Format: html` renvoie le HTML brut, d'où le cache d'identifiants
+  `scripts/ids-roms-md-snes.tsv` (slug → id), produit une fois pour toutes.
+
+```bash
+# sélection : catégorie \t slug \t plateforme \t dossier
+# ids (optionnel) : slug \t id
+scripts/telecharger-roms.sh scripts/selection-roms-md-snes.tsv scripts/ids-roms-md-snes.tsv
+
+# Régénérer le cache d'ids d'une sélection via le proxy jina (idempotent) :
+scripts/ids-via-jina.sh scripts/selection-emblematiques.tsv scripts/ids-emblematiques.tsv
+
+# Première salve (Amiga, Atari ST, NES), ids générés de la même manière :
+scripts/telecharger-roms.sh scripts/selection-roms.tsv scripts/ids-roms-amiga-atarist-nes.tsv
+
+# Salve « emblématiques » (Amiga, Atari ST, NES) :
+node scripts/cdp-download.mjs scripts/selection-emblematiques.tsv scripts/ids-emblematiques.tsv
+
+# Ou, quand le challenge 403 couvre tout le site (y compris le POST) :
+node scripts/cdp-download.mjs scripts/selection-roms-md-snes.tsv scripts/ids-roms-md-snes.tsv
+```
+
+Le script est idempotent (les dossiers déjà peuplés sont ignorés), gère les
+429 et les 403 avec des pauses de 90 s, et vérifie chaque zip (`unzip -t`).
+
+Quand le challenge 403 couvre tout le site (y compris `POST /download/rom`),
+curl ne passe plus : on utilise alors `scripts/cdp-download.mjs`, qui pilote
+un Chrome réel via le protocole CDP (le challenge se résout dans le
+navigateur), reproduit le flux du site — `GET /download/quota` fournit un
+`pass`, le `POST /download/rom` renvoie un `token`, le `GET` du token rend le
+zip — et dézippe dans `~/ROMs`. Même principe de reprise idempotente.
+
+Pour réobtenir un cookie de navigateur (diagnostic) :
+`node scripts/planetemu-cookie.mjs <url>`.
+
+## Anatomie d'un téléchargement
+
+Le formulaire `downloadForm` d'une fiche ROM ne renvoie pas le zip directement :
+
+1. `GET /download/quota` → JSON `{pass}` (ou `{blocked, retryAfter, period}`
+   quand la limite à la minute / à la journée est atteinte).
+2. `POST /download/rom` avec `id=<id>&pass=<pass>` → redirection vers
+   `/download/rom?token=<hex>` (le lien est temporaire et propre à la
+   connexion ; il reste valable plusieurs jours et accepte `Range`).
+3. `GET /download/rom?token=<token>` → le zip.
+
+Sans `pass`, le serveur répond 200 avec un corps vide : d'où un script qui
+« réussit » sans rien télécharger si on saute l'étape 1.
+
+## Workarounds connus
+
+| Blocage | Symptôme | Contournement |
+| --- | --- | --- |
+| 429 rate limit | page refusée en boucle | pause + retries (dans `telecharger-roms.sh`) |
+| 403 challenge sur les pages dynamiques | « Just a moment... » | proxy `r.jina.ai` + en-tête `X-Return-Format: html` |
+| 403 challenge sur le POST de téléchargement | zip vide / 403 via curl | Chrome réel piloté par CDP (`cdp-download.mjs`) |
+| Cookie `cf_clearance` inutile dans curl | 403 malgré le cookie | cookie lié à l'empreinte TLS du client : passer par le navigateur |
+| Quota « blocked » | 200 vide ou attente demandée | lire `retryAfter` et attendre avant de réessayer |
+| ROM retirée (DMCA) | notice sans formulaire | pas d'id : jeu à obtenir autrement |
+
+Index complets reconstruits via jina et **pérennisés dans le dépôt** :
+`scripts/data/index-amiga.tsv` (34 144 entrées), `index-atarist.tsv`
+(11 772), `index-nes.tsv` (4 343), `index-megadrive.tsv` (2 804) et
+`index-snes.tsv` (4 074) ; format `slug \t nom affiché`. Les reconstruire
+si nécessaire via le proxy jina (cf. plus haut).
+
+## Spécificités macOS rencontrées
+
+- `bash` système = 3.2 : pas de `declare -A` (tableaux associatifs) → le
+  script lit le cache d'ids avec `awk`.
+- Pas de `timeout` GNU → utiliser le timeout de l'appelant.
+- `sed` n'interprète pas `\t` dans les remplacements → extraire les TSV avec
+  `python3`.
+- `grep -P` absent → utiliser `awk -F'\t'`.
+- Fin de fichier sans newline : `wc -l` et les boucles `while read` ratent la
+  dernière ligne → toujours terminer les TSV par un newline.

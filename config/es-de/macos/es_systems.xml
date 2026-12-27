@@ -1,0 +1,33 @@
+<?xml version="1.0"?>
+<systemList>
+    <system>
+        <name>atarist</name>
+        <fullname>Atari ST</fullname>
+        <path>%ROMPATH%/atarist</path>
+        <extension>.st .ST .msa .MSA .stx .STX .dim .DIM .ipf .IPF .m3u .M3U .7z .7Z .zip .ZIP</extension>
+        <command label="hatariB">%EMULATOR_RETROARCH% -L %CORE_RETROARCH%/hatarib_libretro.dylib %ROM%</command>
+        <command label="Hatari">%EMULATOR_RETROARCH% -L %CORE_RETROARCH%/hatari_libretro.dylib %ROM%</command>
+        <command label="Hatari 2014">%EMULATOR_RETROARCH% -L %CORE_RETROARCH%/hatari2014_libretro.dylib %ROM%</command>
+        <command label="Hatari (Standalone)">%EMULATOR_HATARI% %ROM%</command>
+        <platform>atarist</platform>
+        <theme>atarist</theme>
+    </system>
+    <system>
+        <name>mastersystem</name>
+        <fullname>Sega Master System</fullname>
+        <path>%ROMPATH%/mastersystem</path>
+        <extension>.sms .SMS .m3u .M3U .7z .7Z .zip .ZIP</extension>
+        <command label="Genesis Plus GX">%EMULATOR_RETROARCH% -L %CORE_RETROARCH%/genesis_plus_gx_libretro.dylib %ROM%</command>
+        <platform>mastersystem</platform>
+        <theme>mastersystem</theme>
+    </system>
+    <system>
+        <name>gameboy</name>
+        <fullname>Nintendo - Game Boy</fullname>
+        <path>%ROMPATH%/gameboy</path>
+        <extension>.gb .GB .gbc .GBC .dmg .DMG .m3u .M3U .7z .7Z .zip .ZIP</extension>
+        <command label="Gambatte">%EMULATOR_RETROARCH% -L %CORE_RETROARCH%/gambatte_libretro.dylib %ROM%</command>
+        <platform>gameboy</platform>
+        <theme>gameboy</theme>
+    </system>
+</systemList>

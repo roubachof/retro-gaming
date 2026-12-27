@@ -1,0 +1,50 @@
+# Fichiers locaux et secrets
+.DS_Store
+Thumbs.db
+.env
+.env.*
+!.env.example
+
+# Bibliothèques, fichiers système et sauvegardes personnels
+[Rr][Oo][Mm][Ss]/
+[Gg]ames/
+[Bb][Ii][Oo][Ss]/
+[Ff]irmware/
+[Ss]aves/
+[Ss]tates/
+[Ss]auvegardes/
+
+# Formats courants de jeux, de disquettes, de cartouches et de sauvegardes
+*.rom
+*.bin
+*.img
+*.iso
+*.cue
+*.chd
+*.adf
+*.adz
+*.dms
+*.fdi
+*.ipf
+*.hdf
+*.hdz
+*.lha
+*.st
+*.msa
+*.stx
+*.dim
+*.nes
+*.sfc
+*.smc
+*.gen
+*.smd
+*.sav
+*.srm
+*.state
+*.state[0-9]*
+*.m3u
+*.zip
+*.7z
+
+# Les ROM Mega Drive en .md doivent rester dans un dossier de jeux ignoré :
+# cette extension est aussi utilisée par la documentation Markdown.
