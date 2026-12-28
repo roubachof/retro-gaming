@@ -48,3 +48,9 @@ Thumbs.db
 
 # Les ROM Mega Drive en .md doivent rester dans un dossier de jeux ignoré :
 # cette extension est aussi utilisée par la documentation Markdown.
+
+# Cache éphémère de métadonnées archive.org (reconstruction automatique)
+scripts/data/archiveorg/meta/
+
+# Python
+__pycache__/

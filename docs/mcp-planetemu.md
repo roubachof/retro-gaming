@@ -1,6 +1,11 @@
 # Serveur MCP « Planet Emu » — idée
 
 - **Statut** : idée, à construire dans une prochaine session.
+- **Note (2026-12-28)** : l'[ADR 0003](adr/0003-sources-roms-multiples.md)
+  a depuis introduit une interface `Source` multi-providers
+  (`scripts/sources/`, avec Planet Emu et archive.org) ; le serveur
+  pourrait exposer plusieurs sources derrière des outils unifiés plutôt
+  que Planet Emu seul.
 - **Liens** : [roms-planetemu.md](roms-planetemu.md) (résultats et
   workarounds), [ADR 0002](adr/0002-acquisition-roms-bibliotheque.md)
   (pourquoi cette source et cette organisation).

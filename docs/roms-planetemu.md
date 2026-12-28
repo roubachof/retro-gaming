@@ -3,6 +3,10 @@
 Source utilisée : [Planet Emulation](https://www.planetemu.net/) (site
 français, téléchargement par formulaire `POST /download/rom`).
 
+Depuis l'[ADR 0003](adr/0003-sources-roms-multiples.md), ce document
+décrit la source Planet Emu ; l'usage multi-sources (dont archive.org,
+utilisé pour combler des trous DMCA) est dans [sources.md](sources.md).
+
 Téléversement du 25 décembre 2026 (index du site daté du 25-26/03/2026).
 Les fichiers sont déposés dans la bibliothèque locale `~/ROMs/<plateforme>/`
 (dossier ignoré par Git, hors dépôt).
@@ -108,14 +112,16 @@ Notes :
 | Mega Man 2 | Europe |
 | Double Dragon II - The Revenge | Europe |
 
-**Legend of Zelda manque** : toutes les versions (1 et 2, Europe, USA,
+**Legend of Zelda manquait** : toutes les versions (1 et 2, Europe, USA,
 Virtual Console, collections) sont retirées du site « à la demande des ayants
-droits » (notice DMCA). À obtenir autrement ou à remplacer plus tard.
+droits » (notice DMCA). **Obtenu le 2026-12-28 via archive.org** (version
+(U) Prototype, smoke test RetroArch OK — voir [sources.md](sources.md)) ;
+une version finale reste à chercher.
 
 ### Master System (12 fichiers SMS)
 
 Éditions Europe / USA (aucune édition France sur le site pour ces titres).
-Index complet reconstruit et persisté : `scripts/data/index-mastersystem.tsv`
+Index complet reconstruit et persisté : `scripts/data/planetemu/index-mastersystem.tsv`
 (700 entrées — la catégorie tient sur une seule page, la pagination par
 lettre ne rapporte rien de plus). Sélection dans
 [liste-jeux.md](liste-jeux.md#master-system) ; fichiers dans
@@ -128,7 +134,7 @@ node scripts/cdp-download.mjs scripts/selection-roms-mastersystem.tsv scripts/id
 ### Game Boy (12 fichiers GB)
 
 Éditions Europe / World (Link's Awakening en version **FR**). Index complet
-reconstruit et persisté : `scripts/data/index-game-boy.tsv` (1 958 entrées).
+reconstruit et persisté : `scripts/data/planetemu/index-game-boy.tsv` (1 958 entrées).
 Sélection dans [liste-jeux.md](liste-jeux.md#game-boy) ; fichiers dans
 `~/ROMs/gameboy/<Jeu>/`. Core : **gambatte** (installé depuis les nightlies
 Libretro `apple/osx/arm64` dans
@@ -145,7 +151,10 @@ Yoshi's Island et Super Metroid en FR/DE/ES) ; USA sinon (Chrono Trigger,
 Illusion of Gaia, Kirby Super Star, SimAnt).
 
 Retirées par DMCA (impossibles à télécharger) : Zelda - A Link to the Past,
-Donkey Kong Country 1/2/3, F-Zero.
+Donkey Kong Country 1/2/3, F-Zero. **F-Zero obtenu le 2026-12-28 via
+archive.org** (version USA, smoke test RetroArch OK — voir
+[sources.md](sources.md)) ; A Link to the Past et Donkey Kong Country 1-3 :
+candidats repérés sur archive.org, à télécharger.
 
 Détail de la sélection : [liste-jeux.md](liste-jeux.md#super-nintendo).
 
@@ -155,6 +164,44 @@ Détail de la sélection : [liste-jeux.md](liste-jeux.md#super-nintendo).
 en FR/DE/ES) ; USA/World sinon.
 
 Détail de la sélection : [liste-jeux.md](liste-jeux.md#mega-drive).
+
+## Téléchargement d'un jeu par son nom (script `telecharger-jeu.py`)
+
+Pour télécharger un jeu isolé sans créer de TSV à la main :
+
+```bash
+python3 scripts/telecharger-jeu.py <plateforme> "<nom du jeu>" [--source <source>] [--search-only]
+# ex : python3 scripts/telecharger-jeu.py gameboy "tetris"
+#      python3 scripts/telecharger-jeu.py snes "secret of mana"
+#      python3 scripts/telecharger-jeu.py nes "legend of zelda" --source archiveorg
+```
+
+Source par défaut : `planetemu` (ce document) ; `--source archiveorg`
+pour archive.org (voir [sources.md](sources.md)).
+
+Le script :
+
+1. **Recherche floue** dans l'index de la plateforme (tolère casse, accents,
+   fautes de frappe, mots dans le désordre) ;
+2. **Groupe les résultats par jeu** (nom de base sans suffixes région/version) ;
+3. **Match unique** (score élevé + marge nette sur le 2e) → téléchargement
+   direct de la version préférée ;
+4. **Plusieurs jeux** → liste numérotée, choix interactif ;
+5. **Version préférée** automatique : France > Europe > World > USA > Japan,
+   avec pénalités pour beta/proto/pirate ;
+6. Résout l'id via les caches `scripts/ids-*.tsv` et `scripts/data/planetemu/ids-cache.tsv`,
+   sinon via `r.jina.ai` (ajouté au cache) ;
+7. Télécharge via `cdp-download.mjs` dans `~/ROMs/<plateforme>/<jeu>/`.
+
+Les ROMs retirées (DMCA, mention « Retirée » dans l'index) sont exclues des
+résultats. Les versions pirates/hacks sont pénalisées dans le scoring.
+
+Alias de plateformes : `gb` → gameboy, `sms` → mastersystem, `md` → megadrive,
+`st` → atarist, `super-nintendo` → snes.
+
+**Limite connue** : les jeux multi-disques (Amiga, Atari ST) apparaissent comme
+plusieurs entrées distinctes (une par disque). Pour un set complet, utiliser une
+salve TSV comme avant.
 
 ## Reproduction
 
@@ -227,10 +274,11 @@ Sans `pass`, le serveur répond 200 avec un corps vide : d'où un script qui
 | ROM retirée (DMCA) | notice sans formulaire | pas d'id : jeu à obtenir autrement |
 
 Index complets reconstruits via jina et **pérennisés dans le dépôt** :
-`scripts/data/index-amiga.tsv` (34 144 entrées), `index-atarist.tsv`
-(11 772), `index-nes.tsv` (4 343), `index-megadrive.tsv` (2 804) et
-`index-snes.tsv` (4 074) ; format `slug \t nom affiché`. Les reconstruire
-si nécessaire via le proxy jina (cf. plus haut).
+`scripts/data/planetemu/index-amiga.tsv` (34 144 entrées),
+`index-atarist.tsv` (11 772), `index-nes.tsv` (4 343),
+`index-megadrive.tsv` (2 804) et `index-snes.tsv` (4 074) ; format
+`slug \t nom affiché`. Les reconstruire si nécessaire via le proxy jina
+(cf. plus haut).
 
 ## Spécificités macOS rencontrées
 

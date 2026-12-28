@@ -62,7 +62,10 @@ Sélection emblématique téléchargée depuis Planet Emulation :
 ## NES
 
 - Zelda — épisode à préciser. Indisponible sur Planet Emulation (toutes les
-  versions retirées, DMCA) ; à obtenir autrement.
+  versions retirées, DMCA) ; **obtenu le 2026-12-28 via archive.org**
+  (version (U) Prototype, `~/ROMs/nes/Legend of Zelda, The/`, smoke test
+  RetroArch OK — voir [sources.md](sources.md)). Une version finale reste
+  à chercher.
 - Castlevania
 - Super Mario Bros.
 - Super Mario Bros. 2
@@ -121,8 +124,10 @@ ou France quand elles existent, USA sinon) :
 - Super Goal!
 
 **Indisponibles sur Planet Emulation (DMCA)** : The Legend of Zelda - A Link
-to the Past, Donkey Kong Country 1/2/3, F-Zero. À obtenir autrement ou à
-remplacer plus tard.
+to the Past, Donkey Kong Country 1/2/3, F-Zero. **F-Zero obtenu le
+2026-12-28 via archive.org** (version USA, `~/ROMs/snes/F-Zero/`, smoke test
+RetroArch OK) ; A Link to the Past et Donkey Kong Country 1-3 : candidats
+repérés sur archive.org, à télécharger (voir [sources.md](sources.md)).
 
 ## Mega Drive
 

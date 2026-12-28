@@ -3,7 +3,42 @@
 Point d'entrée d'une nouvelle session. Dire : « Continue le travail, là où on
 en est restés. » Ce fichier dit où on en est resté et comment reprendre.
 
-## État au 2026-12-27
+## État au 2026-12-28
+
+- **Architecture multi-sources en place (ADR 0003)** : `telecharger-jeu.py`
+  est devenu un CLI fin avec `--source` (défaut `planetemu`) ; le moteur de
+  recherche est extrait dans `scripts/search_engine.py` ; les providers
+  vivent dans `scripts/sources/` (`base.py`, `planetemu.py`, `archiveorg.py`) ;
+  les index Planet Emu ont déménagé dans `scripts/data/planetemu/`.
+  Non-régression Planet Emu vérifiée : sorties identiques sur 6 cas de
+  référence + test end-to-end (Tetris, SKIP idempotent via cdp-download).
+- **archive.org ajouté comme 2e source** (recherche par API, filtrage par
+  extension, validation après dézippage, cache de métadonnées ignoré par
+  Git). Usage et limites : `docs/sources.md`.
+- **Trous DMCA partiellement comblés via archive.org** : Zelda NES
+  (version (U) Prototype) et F-Zero SNES (USA) téléchargés dans `~/ROMs`,
+  smoke tests RetroArch OK (Mesen / Snes9x, processus vivants 15 s). Reste
+  à obtenir : A Link to the Past, Donkey Kong Country 1-3, Metroid NES
+  (candidats repérés sur archive.org pour ALttP et DKC).
+- **Myrient a fermé le 31 mars 2026** (constaté en session) : ne plus la
+  proposer comme source.
+- **Atari ST — Stunt Car Racer et Barbarian obtenus via archive.org**
+  (images `.st` authentifiées par `file`, smoke tests hatariB OK, lignes
+  ajoutées dans `suivi-installation.md` ; Barbarian = réédition Kixx
+  KlassiX, téléchargé via l'API de la source car le CLI ne remonte pas
+  l'item — limitation « recherche sur titres / scoring sur fichiers »
+  documentée dans `docs/a-telecharger.md`). **Super Off Road** : archive.org ne propose pas
+  d'image disquette exploitable (version « installation disque dur » +
+  dump brut SuperCard Pro uniquement) ; tentative Planet Emu du 2026-12-28
+  échouée (404 ×3, panne « problème matériel » du site, idem Barbarian) →
+  en attente dans `docs/a-telecharger.md` (id PE 225235 en cache, commande
+  de reprise documentée).
+- **Correctif CLI** : le seuil de pertinence s'applique désormais au score
+  brut, `score_penalty` ne jouant que sur le classement et l'auto-match
+  (les candidats incertains restent visibles et sélectionnables) ;
+  non-régression Planet Emu revérifiée identique sur 6 cas.
+
+## État au 2026-12-27 (rappel)
 
 - Bibliothèque `~/ROMs` (hors dépôt) : amiga (21 jeux), atarist (19 jeux +
   divers), nes (16), megadrive (30), snes (28) ; atari2600 préexistante
@@ -24,8 +59,8 @@ en est restés. » Ce fichier dit où on en est resté et comment reprendre.
   `~/Library/Application Support/RetroArch/cores/`). Entrées `mastersystem`
   et `gameboy` ajoutées à `config/es-de/macos/es_systems.xml` (copié dans
   `~/ES-DE/custom_systems/`).
-- Index persistés : `scripts/data/index-*.tsv` + `index-mastersystem.tsv`
-  (700) et `index-game-boy.tsv` (1 958) ; reconstruisibles via
+- Index persistés : `scripts/data/planetemu/index-*.tsv` (dont
+  `index-mastersystem.tsv` (700) et `index-game-boy.tsv` (1 958)) ; reconstruisibles via
   `scripts/index-via-jina.py <catégorie> <sortie>`.
 - Docs à jour : `liste-jeux.md` (listes complètes), `roms-planetemu.md`,
   `adr/0001` et `adr/0002`, `mcp-planetemu.md` (idée), `suivi-installation.md`.
@@ -49,12 +84,15 @@ en est restés. » Ce fichier dit où on en est resté et comment reprendre.
    visuellement** (Kickstart KickSlopStart installé). **Reste** : valider
    visuellement un jeu par machine restante (image, son), manettes,
    sauvegardes, et le lancement d'un jeu *depuis* ES-DE.
-5. **Si le temps le permet** : serveur MCP (voir `mcp-planetemu.md`) ; trous
-   DMCA cherchés sur une autre source.
+5. **Si le temps le permet** : serveur MCP (voir `mcp-planetemu.md`, qui
+   pourra s'appuyer sur l'interface `Source` de l'ADR 0003 pour exposer
+   plusieurs sources) ; finir les trous DMCA via archive.org (A Link to the
+   Past, Donkey Kong Country 1-3, Metroid NES — candidats repérés pour
+   ALttP et DKC, voir `docs/sources.md`).
 
 ## Le pipeline, pour chaque machine ou salve
 
-1. **Index** : déjà dans `scripts/data/index-<machine>.tsv`, sinon reconstruire
+1. **Index** : déjà dans `scripts/data/planetemu/index-<machine>.tsv`, sinon reconstruire
    via jina : `curl -sL -H "X-Return-Format: html"
    "https://r.jina.ai/https://www.planetemu.net/roms/<catégorie>?page=A…Z"`.
 2. **Sélection** : TSV `catégorie \t slug \t plateforme \t dossier` ; éditions
@@ -67,6 +105,26 @@ en est restés. » Ce fichier dit où on en est resté et comment reprendre.
    challengé. Les deux reprennent sans doublons.
 5. **Docs** : `liste-jeux.md`, `roms-planetemu.md`, `suivi-installation.md` ;
    ADR seulement pour une décision structurante.
+
+### Téléchargement d'un jeu isolé (raccourci)
+
+Pour un jeu seul, plus besoin de créer les TSV à la main :
+
+```bash
+python3 scripts/telecharger-jeu.py <plateforme> "<nom du jeu>" [--source <source>]
+# ex : python3 scripts/telecharger-jeu.py gameboy "tetris"
+#      python3 scripts/telecharger-jeu.py nes "super mario bros 3"
+#      python3 scripts/telecharger-jeu.py nes "a link to the past" --source archiveorg --search-only
+```
+
+Source par défaut : `planetemu` ; `--source archiveorg` pour archive.org
+(usage et limites dans `docs/sources.md`).
+
+Recherche floue dans l'index, résultats groupés par jeu, choix interactif si
+plusieurs correspondances, téléchargement direct si match unique. La version
+préférée est choisie automatiquement (France > Europe > World > USA > Japan).
+Option `--search-only` pour voir les résultats sans télécharger.
+Alias de plateformes : `gb`, `sms`, `md`, `st`, `super-nintendo`.
 
 ## Pièges connus (détail dans `roms-planetemu.md`)
 
@@ -89,7 +147,7 @@ en est restés. » Ce fichier dit où on en est resté et comment reprendre.
   Mesen, Snes9x, Genesis Plus GX, PUAE, Hatari, hatariB installés.
 - Node v22.23.1 (`~/.local/bin/node`), Chrome 159
   (`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`).
-- Dépôt : `/Users/roubachof/Dev/AI/retro_gaming` (pas encore un dépôt Git).
+- Dépôt : `/Users/roubachof/Dev/AI/retro_gaming` (dépôt Git, branche `main`).
   Bibliothèque : `~/ROMs`. ES-DE custom : `config/es-de/macos/
   es_systems.xml` (copié dans `~/ES-DE/custom_systems/`).
 
@@ -97,8 +155,13 @@ en est restés. » Ce fichier dit où on en est resté et comment reprendre.
 
 | Chemin | Rôle |
 | --- | --- |
-| `scripts/data/index-*.tsv` | index complets des machines (dont SMS 700, GB 1 958) |
+| `scripts/data/planetemu/index-*.tsv` | index complets des machines Planet Emu (dont SMS 700, GB 1 958) |
+| `scripts/data/planetemu/ids-cache.tsv` | cache d'ids Planet Emu alimenté automatiquement |
+| `scripts/data/archiveorg/meta/` | cache de métadonnées archive.org (ignoré par Git) |
+| `scripts/search_engine.py` | moteur de recherche générique (flou, regroupement, version préférée, choix interactif) |
+| `scripts/sources/` | providers de sources : `base.py` (interface `Source`/`Entry`), `planetemu.py`, `archiveorg.py`, `__init__.py` (registre) |
 | `scripts/index-via-jina.py` | reconstruit l'index d'une catégorie via r.jina.ai |
+| `scripts/telecharger-jeu.py` | **recherche floue + téléchargement d'un jeu par son nom, multi-sources** (`--source`, défaut `planetemu`) |
 | `scripts/selection-*.tsv` | salves de téléchargement (catégorie/slug/plateforme/dossier) |
 | `scripts/ids-*.tsv` | cache slug → id |
 | `scripts/ids-via-jina.sh` | génère le cache d'ids d'une sélection via r.jina.ai |

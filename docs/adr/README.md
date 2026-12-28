@@ -8,6 +8,7 @@ fait.
 | --- | --- | --- |
 | [0001](0001-interface-et-emulation.md) | Interface et émulation multiplateformes | Accepté |
 | [0002](0002-acquisition-roms-bibliotheque.md) | Acquisition des ROMs et organisation de la bibliothèque | Accepté |
+| [0003](0003-sources-roms-multiples.md) | Sources de ROMs multiples (architecture par providers) | Accepté |
 
 Pour un nouveau choix, créer un fichier numéroté avec la date, le statut, le
 contexte, la décision, les alternatives et les conséquences. Une proposition
