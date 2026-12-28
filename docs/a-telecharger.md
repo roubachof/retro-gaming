@@ -7,33 +7,7 @@ le fichier téléchargé ; les entrées vérifiées sont déplacées dans
 
 ## En attente
 
-- [ ] **Atari ST — Ivan Ironman Stewart's Super Off Road (1990)(Virgin)**
-  - Fichier attendu : image disquette `.st` (releases `[cr Empire]` ou
-    `[cr Klapauzius][t]` — les versions crackées démarrent de façon fiable
-    sur émulateur)
-  - Source principale : [Planet Emulation](https://www.planetemu.net/rom/atari-st-games-st/ivan-ironman-stewart-s-super-off-road-1990-virgin-cr-empire)
-  - Slug : `ivan-ironman-stewart-s-super-off-road-1990-virgin-cr-empire`
-  - ID Planet Emulation : `225235` (dans `scripts/data/planetemu/ids-cache.tsv`)
-  - Destination : `~/ROMs/atarist/Ivan Ironman Stewart's Super Off Road/`
-  - archive.org (demande initiale) : pas d'image disquette exploitable —
-    seulement une version « installation disque dur » (item
-    `atarist-hd-gemdos-gemdrive-iisor`, `IISOR.ZIP` 445 Ko, RUNME.TOS +
-    données : ne se lance pas via ES-DE/hatariB qui attendent des images
-    `.st`) et un dump brut SuperCard Pro de 96 Mo en `.7z` (item
-    `Super_Off_Road_16_Blitz_Tronix_AtariST_DiskImage`, à convertir avec
-    des outils spécialisés). Les autres items « Super Off Road » sont C64
-    (`.d64`), Mega Drive (`.bin`), Game Boy, ZX Spectrum (`.tap`), Lynx
-    (`.lnx`) ou PC.
-  - Dernier essai : 2026-12-28 — tentative Planet Emu (choix utilisateur)
-    arrêtée après 3 échecs 404 consécutifs ; le site affiche « téléchargements
-    temporairement indisponibles » (problème matériel, même panne que
-    Barbarian le jour même). Le quota répond pourtant (pass valide) : à
-    retenter quand le site sera réparé.
-  - Commande de reprise depuis la racine du dépôt :
-
-    ```bash
-    python3 scripts/telecharger-jeu.py atarist "super off road"
-    ```
+_(aucune demande en attente)_
 
 ## Téléchargés (vérifiés)
 
@@ -75,3 +49,48 @@ le fichier téléchargé ; les entrées vérifiées sont déplacées dans
   - Reproduction : item `Barbarian_Kixx_KlassiX_AtariST_DiskImage`,
     fichier `Barbarian_KixxKlassiX_Disk1of1_Rev_Set2_AtariST_Dump1.st`,
     dossier `Barbarian`.
+
+- [x] **Atari ST — Ivan Ironman Stewart's Super Off Road (1990)(Virgin)**
+  - Fichier obtenu : `A_423.ST` (819 200 octets, format 800 Ko
+    10 secteurs/piste) dans `~/ROMs/atarist/Super Off Road/`
+  - Source : [Atari ST Public Floppy DB](https://ataristpublicfloppydb.sidecartridge.com/)
+    (`--source flopdb`), entrée « Ivan Stewart Ironman »
+    (`AUTOMATION/A_423.ST`)
+  - Contenu du disque (parse FAT12) : **le jeu** (`I.PRG` 163 Ko, `IVAN.VAP`,
+    `TITLES.XX`, `TRACK1-8.XX`) + utilitaire `JUPITER.DRV/` (Jupiter
+    Masterdrive) + docs (`JUDGE.DOC`, `RUN.DOC`, `TIGER.DOC`) ; boot via
+    `AUTO/423.PRG`
+  - Vérifications : 2026-12-28 — smoke test RetroArch + hatariB OK
+    (processus vivant 15 s, aucune erreur) ; idempotence OK (re-jeu → SKIP)
+  - Historique : Planet Emu en panne le 2026-12-28 (404 ×3, « problème
+    matériel » — id `225235` en cache dans `scripts/data/planetemu/ids-cache.tsv`
+    pour retenter la release `[cr Empire]` plus tard) ; archive.org sans
+    image disquette exploitable (version HD + dump brut uniquement).
+    Résolu via la Floppy DB.
+  - Pièges documentés dans [sources.md](sources.md) : la base liste le jeu
+    sous le titre abrégé « Ivan Stewart Ironman » (commande :
+    `python3 scripts/telecharger-jeu.py atarist "ivan stewart" --source flopdb`) ;
+    la requête « super off road » matche un **autre** jeu (« Super Off-Road
+    Racer », Medway) et l'auto-match le téléchargerait sans confirmation.
+    Le dossier a été **renommé en « Super Off Road »** le 2026-12-28 (le CLI
+    en dérive « Ivan Stewart Ironman » depuis le titre de la base) :
+    attention, un re-lancement de la commande re-téléchargerait dans
+    « Ivan Stewart Ironman » (l'idempotence repose sur le nom du dossier) ;
+    smoke test re-validé depuis le nouveau chemin.
+
+- [x] **Amiga — Cannon Fodder 1 (Sensible + Virgin)** *(download de preuve du provider `a500a`)*
+  - Fichiers obtenus : `Cannon Fodder 1 (Sensible + Virgin) A/B/C.adf`
+    (3 × 901 120 octets, format ADF 880 Ko standard) + `Cannon Fodder.m3u`
+    généré automatiquement (convention ADR 0002, disques dans l'ordre A/B/C)
+  - Source : [Amiga 500 Archive](https://amiga500archive.com/) (`--source a500a`),
+    release `dl.php?id=EHLKFFJFG`
+  - Destination : `~/ROMs/amiga/Cannon Fodder/`
+  - Vérifications : 2026-12-28 — smoke test RetroArch + PUAE OK **sur le
+    .m3u** (processus vivant 15 s, Kickstart `kick34005.A500`, aucune
+    erreur) ; idempotence OK (re-jeu → SKIP)
+  - Notes : la 1ʳᵉ release du site (autre id) est en `.scp` SuperCard Pro →
+    refusée proprement par le provider via le CLI (rien écrit, message
+    explicite) ; la release ADF a été téléchargée via l'API de la source
+    directement, les releases homonymes étant indistinguables via le CLI
+    avant téléchargement. Jeu absent de la bibliothèque, ajouté à titre de
+    preuve du provider (4ᵉ source).

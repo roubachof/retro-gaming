@@ -1,7 +1,9 @@
 """Registre des sources de ROMs disponibles (voir docs/adr/0003)."""
 
 from .base import Entry, Source  # noqa: F401  (ré-exportés pour les appelants)
+from .a500a import A500ArchiveSource
 from .archiveorg import ArchiveOrgSource
+from .flopdb import FlopDbSource
 from .planetemu import PlanetEmuSource
 
 _SOURCES: dict[str, Source] = {}
@@ -13,6 +15,8 @@ def _register(source: Source) -> None:
 
 _register(PlanetEmuSource())
 _register(ArchiveOrgSource())
+_register(FlopDbSource())
+_register(A500ArchiveSource())
 
 
 def get_source(name: str) -> Source:

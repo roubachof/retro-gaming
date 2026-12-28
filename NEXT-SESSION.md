@@ -22,17 +22,32 @@ en est restés. » Ce fichier dit où on en est resté et comment reprendre.
   (candidats repérés sur archive.org pour ALttP et DKC).
 - **Myrient a fermé le 31 mars 2026** (constaté en session) : ne plus la
   proposer comme source.
+- **3e source ajoutée : Atari ST Public Floppy DB** (`--source flopdb`,
+  `scripts/sources/flopdb.py`) — index CSV par lettre mis en cache
+  (`scripts/data/flopdb/`, ignoré par Git), download direct des `.ST`,
+  mono-plateforme Atari ST. **Super Off Road obtenu via cette source**
+  (entrée « Ivan Stewart Ironman », `AUTOMATION/A_423.ST`, disque
+  compilation 800 Ko contenant le jeu + Jupiter Masterdrive + docs,
+  smoke test hatariB OK, idempotence OK) → `docs/a-telecharger.md` ne
+  contient plus aucune demande en attente. Limitations flopdb documentées
+  dans `docs/sources.md` (titres abrégés, disques compilation, faux
+  positif « super off road » → jeu Medway différent).
+- **4ᵉ source ajoutée : Amiga 500 Archive** (`--source a500a`,
+  `scripts/sources/a500a.py`) — recherche `items.php?search=`, download
+  `dl.php?id=` (zip), inspection **avant** extraction : `.adf` extraits
+  (+ `.m3u` multi-disques, convention ADR 0002), `.scp` SuperCard Pro
+  refusés proprement sans rien écrire. **Cannon Fodder 1 obtenu en preuve**
+  (3 `.adf` + `.m3u`, smoke test PUAE OK sur le playlist, idempotence OK) —
+  jeu absent de la bibliothèque. Limitations documentées dans
+  `docs/sources.md` (formats mixtes .adf/.scp, releases homonymes
+  indistinguables via le CLI, résultats variables entre requêtes).
 - **Atari ST — Stunt Car Racer et Barbarian obtenus via archive.org**
-  (images `.st` authentifiées par `file`, smoke tests hatariB OK, lignes
-  ajoutées dans `suivi-installation.md` ; Barbarian = réédition Kixx
-  KlassiX, téléchargé via l'API de la source car le CLI ne remonte pas
+  (images `.st` authentifiées, smoke tests hatariB OK ; Barbarian = réédition
+  Kixx KlassiX, téléchargé via l'API de la source car le CLI ne remonte pas
   l'item — limitation « recherche sur titres / scoring sur fichiers »
-  documentée dans `docs/a-telecharger.md`). **Super Off Road** : archive.org ne propose pas
-  d'image disquette exploitable (version « installation disque dur » +
-  dump brut SuperCard Pro uniquement) ; tentative Planet Emu du 2026-12-28
-  échouée (404 ×3, panne « problème matériel » du site, idem Barbarian) →
-  en attente dans `docs/a-telecharger.md` (id PE 225235 en cache, commande
-  de reprise documentée).
+  documentée dans `docs/a-telecharger.md`). Planet Emu reste en panne
+  (404, « problème matériel ») : ids en cache pour Barbarian (219883) et
+  Super Off Road (225235) si besoin des releases originales.
 - **Correctif CLI** : le seuil de pertinence s'applique désormais au score
   brut, `score_penalty` ne jouant que sur le classement et l'auto-match
   (les candidats incertains restent visibles et sélectionnables) ;

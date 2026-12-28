@@ -16,7 +16,8 @@ Windows lorsque celle-ci aura été testée.
 - [Téléchargement des ROMs](docs/roms-planetemu.md) : source, versions
   choisies et résultat du téléchargement depuis Planet Emulation.
 - [Sources de ROMs](docs/sources.md) : usage multi-sources (Planet Emu,
-  archive.org), limites et ajout d'une source (ADR 0003).
+  archive.org, Atari ST Floppy DB, Amiga 500 Archive), limites et ajout
+  d'une source (ADR 0003).
 - [Serveur MCP « Planet Emu »](docs/mcp-planetemu.md) : idée de serveur
   dédié à la source, pour la prochaine session.
 - [Décisions d'architecture](docs/adr/README.md) : décisions et propositions.

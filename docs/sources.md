@@ -23,6 +23,8 @@ Source par défaut : `planetemu`. Les alias de plateformes (`gb`, `sms`,
 | --- | --- | --- | --- |
 | Planet Emulation | `planetemu` (défaut) | index local par catégorie (`scripts/data/planetemu/`), ids résolus via `r.jina.ai`, téléchargement via `cdp-download.mjs` (Chrome/CDP contre Cloudflare) | les 7 machines du projet |
 | archive.org | `archiveorg` | recherche à la demande via l'API (`advancedsearch.php` puis `metadata/<id>`), filtrage par extension de fichier, téléchargement direct (pas d'anti-bot) | les 7 machines (extensions caractéristiques) |
+| Atari ST Public Floppy DB | `flopdb` | index CSV par lettre (`ataristdb.sidecartridge.com/db/<lettre>.csv`) mis en cache (`scripts/data/flopdb/`, ignoré par Git), téléchargement direct des `.ST` | Atari ST uniquement |
+| Amiga 500 Archive | `a500a` | recherche `items.php?search=…` (HTML), download `dl.php?id=…` → zip inspecté avant extraction (`.adf` extraits, `.scp` refusés) | Amiga uniquement |
 
 Le détail de la source Planet Emulation (versions choisies, anatomie du
 téléchargement, workarounds) reste dans [roms-planetemu.md](roms-planetemu.md).
@@ -50,6 +52,46 @@ Trous DMCA comblés via archive.org le 2026-12-28 : **Zelda NES**
 (version (U) Prototype) et **F-Zero SNES** (USA), tous deux validés par
 smoke test RetroArch. Candidats repérés pour *A Link to the Past*
 ((U) [!]) et *Donkey Kong Country*.
+
+## Atari ST Public Floppy DB : fonctionnement et limites
+
+- Index construit automatiquement au premier usage (36 CSV, ~3 400
+  entrées), cache dans `scripts/data/flopdb/index.tsv` (ignoré par Git) ;
+  pour le reconstruire, supprimer ce fichier.
+- Téléchargement direct des images `.ST`, sans anti-bot ; taille vérifiée
+  après téléchargement (10 Mo max).
+- **Titres parfois abrégés** : ex. Super Off Road y est listé
+  « Ivan Stewart Ironman » — le chercher avec `ivan stewart`. Attention :
+  la requête « super off road » matche un **autre** jeu de la base
+  (« Super Off-Road Racer », Medway) et l'auto-match le téléchargerait
+  sans confirmation.
+- **Disques compilation** : un même `.ST` peut contenir plusieurs jeux
+  (ex. `AUTOMATION/A_423.ST` = Super Off Road + utilitaire Jupiter
+  Masterdrive + docs) ; la base mappe chaque titre au disque qui le
+  contient. Inspecter le contenu du disque après téléchargement si besoin.
+- Mono-plateforme : Atari ST uniquement.
+
+## Amiga 500 Archive : fonctionnement et limites
+
+- Recherche via `items.php?search=<requête>` (insensible à la casse, par
+  sous-chaîne, multi-mots en ET) ; téléchargement via `dl.php?id=…` → zip
+  dont le nom réel est dans l'en-tête Content-Disposition. Pas d'anti-bot
+  constaté, pas de cache d'index (recherche à la demande).
+- **Formats mixtes** : certains items sont des `.adf` prêts à jouer
+  (ex. Flashback 4 disques, Alien Breed 1/2), d'autres des dumps `.scp`
+  SuperCard Pro non jouables directement (ex. Cannon Fodder 1ʳᵉ release,
+  Lemmings 1/2). Le provider inspecte le zip **avant** extraction et
+  refuse proprement les `.scp` (conversion requise), sans rien écrire
+  dans la bibliothèque.
+- **Releases homonymes** : plusieurs items peuvent partager le même titre
+  avec des formats différents (Cannon Fodder existe en .scp et en .adf) —
+  indistinguables avant téléchargement ; en cas de refus .scp, retenter
+  via l'API de la source avec l'id de l'autre release.
+- Les résultats du site varient parfois entre requêtes identiques.
+- Multi-disques : les `.adf` extraits reçoivent un `.m3u` listant les
+  disques dans l'ordre (convention ADR 0002), validé par smoke test PUAE.
+- Mono-plateforme : Amiga uniquement. Collection A500 « testée », non
+  exhaustive (recherche plafonnée à ~50 résultats).
 
 ## Ajouter une source
 
