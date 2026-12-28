@@ -2,10 +2,11 @@
 // challenge Cloudflare qu'un simple curl ne franchit pas.
 //
 // Usage : node cdp-download.mjs <selection.tsv> <ids.tsv>
-//   Chaque jeu est dézippé dans ~/ROMs/<plateforme>/<jeu>/ ; les dossiers
-//   déjà peuplés sont ignorés (reprise idempotente).
+//   Chaque jeu est dézippé dans ~/ROMs/<plateforme>/<jeu>/, sauf les ROM sets
+//   Neo Geo qui restent zippés pour FBNeo ; les dossiers déjà peuplés sont
+//   ignorés (reprise idempotente).
 import { execFile } from "node:child_process";
-import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync } from "node:fs";
+import { readFileSync, writeFileSync, mkdirSync, readdirSync, rmSync, existsSync, copyFileSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -15,6 +16,9 @@ const PORT = 9400;
 const PROFILE = "/tmp/chrome-pe-dl";
 const CHROME = "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
 const BASE = "https://www.planetemu.net";
+// Les ROM sets Neo Geo AES/MVS doivent rester zippés pour FBNeo ; les autres
+// plateformes conservent le comportement historique (extraction dans le dossier).
+const KEEP_ZIP_PLATFORMS = new Set(["neogeo"]);
 
 const ids = new Map();
 for (const line of readFileSync(idsPath, "utf8").split("\n")) {
@@ -123,9 +127,14 @@ let ok = 0, skip = 0, fail = 0;
 for (const [cat, slug, platform, game] of selection) {
   const dest = join(ROMS, platform, game);
   const need = expected.get(`${platform}/${game}`) || 1;
+  const keepZip = KEEP_ZIP_PLATFORMS.has(platform);
+  const archivePath = join(dest, `${slug}.zip`);
   try {
-    if (readdirSync(dest).filter((f) => !f.endsWith(".m3u")).length >= need) {
-      console.log(`SKIP  [${platform}/${game}] déjà présent (${need} disque(s))`); skip++; continue;
+    const alreadyPresent = keepZip
+      ? existsSync(archivePath)
+      : readdirSync(dest).filter((f) => !f.endsWith(".m3u")).length >= need;
+    if (alreadyPresent) {
+      console.log(`SKIP  [${platform}/${game}] déjà présent${keepZip ? "" : ` (${need} disque(s))`}`); skip++; continue;
     }
   } catch {}
   const id = ids.get(slug);
@@ -140,19 +149,32 @@ for (const [cat, slug, platform, game] of selection) {
   }
   if (!z || !z.b64) { console.log(`ERREUR téléchargement (${z?.error}): ${slug}`); fail++; continue; }
   mkdirSync(dest, { recursive: true });
-  const zipPath = join("/tmp", "pe-cdp.zip");
+  const zipPath = join("/tmp", `pe-cdp-${process.pid}.zip`);
   writeFileSync(zipPath, Buffer.from(z.b64, "base64"));
-  await new Promise((res) => execFile("unzip", ["-o", "-q", zipPath, "-d", dest], res));
-  rmSync(zipPath);
-  console.log(`OK  [${platform}/${game}] ${slug}`);
+  if (keepZip) {
+    const valid = await new Promise((res) => execFile("unzip", ["-tq", zipPath], (error) => res(!error)));
+    if (!valid) {
+      console.log(`ERREUR archive invalide: ${slug}`);
+      rmSync(zipPath, { force: true });
+      fail++;
+      continue;
+    }
+    copyFileSync(zipPath, archivePath);
+    rmSync(zipPath);
+    console.log(`OK  [${platform}/${game}] ${slug}.zip (archive conservée)`);
+  } else {
+    await new Promise((res) => execFile("unzip", ["-o", "-q", zipPath, "-d", dest], res));
+    rmSync(zipPath);
+    console.log(`OK  [${platform}/${game}] ${slug}`);
+  }
   ok++;
   await new Promise((r) => setTimeout(r, 4000)); // politesse : limites par minute du site
 }
 // m3u pour les jeux multi-disques (comme les salves précédentes) : un nom de
 // fichier par ligne, trié (les disques « Disk N of M » se trient lexicographiquement).
 for (const [key, n] of expected) {
-  if (n < 2) continue;
   const [platform, game] = key.split("/");
+  if (n < 2 || KEEP_ZIP_PLATFORMS.has(platform)) continue;
   const dest = join(ROMS, platform, game);
   let files;
   try { files = readdirSync(dest).filter((f) => !f.endsWith(".m3u")).sort(); } catch { continue; }

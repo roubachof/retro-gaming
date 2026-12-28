@@ -52,6 +52,15 @@ en est restés. » Ce fichier dit où on en est resté et comment reprendre.
   brut, `score_penalty` ne jouant que sur le classement et l'auto-match
   (les candidats incertains restent visibles et sélectionnables) ;
   non-régression Planet Emu revérifiée identique sur 6 cas.
+- **Neo Geo AES/MVS intégrée** : 13 ROM sets parents (dont **Windjammers**)
+  présents dans `~/ROMs/neogeo/` ; taille, intégrité ZIP et CRC des fichiers
+  validés contre le commit FBNeo `2eec94f` épinglé. Index filtré (376 entrées),
+  providers Planet Emu + archive.org, dossiers canoniques partagés et ZIP
+  conservés pour FBNeo. Core FBNeo arm64, BIOS `system/fbneo/neogeo.zip` et
+  entrée ES-DE installée. Acquisition via archive.org, les fichiers Planet Emu
+  étant signalés indisponibles. **Windjammers validé par test utilisateur**,
+  y compris le plein écran automatique depuis ES-DE sans `Cmd + Tab`,
+  **Maj droite = Insert Coin** et **Entrée = Start**.
 
 ## État au 2026-12-27 (rappel)
 
@@ -92,14 +101,19 @@ en est restés. » Ce fichier dit où on en est resté et comment reprendre.
 3. ~~**Game Boy**~~ **FAIT** (2026-12-27) : index (1 958), 12 jeux
    emblématiques téléchargés (`~/ROMs/gameboy`), core gambatte installé,
    entrée `es_systems.xml` ajoutée.
-4. **Tests de lancement** : smoke test RetroArch **FAIT** (2026-12-27) — un
+4. ~~**Neo Geo AES/MVS**~~ **FAIT** (2026-12-28) : intégration, acquisition
+   des 13/13 ROM sets (CRC validés), core/BIOS/ES-DE et validation utilisateur
+   de Windjammers (plein écran depuis ES-DE, Maj droite = Insert Coin,
+   Entrée = Start).
+5. **Tests de lancement** : smoke test RetroArch **FAIT** (2026-12-27) — un
    jeu par machine lancé en CLI, 15 s sans erreur (tableau « Validation par
    machine » rempli dans `suivi-installation.md`) ; ES-DE se lance en
    fenêtre (`open -a ES-DE --args --resolution 1280 800`) ; **Amiga validé
-   visuellement** (Kickstart KickSlopStart installé). **Reste** : valider
-   visuellement un jeu par machine restante (image, son), manettes,
-   sauvegardes, et le lancement d'un jeu *depuis* ES-DE.
-5. **Si le temps le permet** : serveur MCP (voir `mcp-planetemu.md`, qui
+   visuellement** (Kickstart KickSlopStart installé) et **Windjammers validé
+   par l'utilisateur** (ES-DE, plein écran, commandes). **Reste** : valider
+   visuellement les autres jeux (image, son), manettes, sauvegardes et
+   lancements depuis ES-DE.
+6. **Si le temps le permet** : serveur MCP (voir `mcp-planetemu.md`, qui
    pourra s'appuyer sur l'interface `Source` de l'ADR 0003 pour exposer
    plusieurs sources) ; finir les trous DMCA via archive.org (A Link to the
    Past, Donkey Kong Country 1-3, Metroid NES — candidats repérés pour
@@ -110,6 +124,8 @@ en est restés. » Ce fichier dit où on en est resté et comment reprendre.
 1. **Index** : déjà dans `scripts/data/planetemu/index-<machine>.tsv`, sinon reconstruire
    via jina : `curl -sL -H "X-Return-Format: html"
    "https://r.jina.ai/https://www.planetemu.net/roms/<catégorie>?page=A…Z"`.
+   Pour la Neo Geo, catégorie FinalBurn Neo partagée avec d'autres bornes,
+   utiliser `python3 scripts/index-neogeo.py` (index filtré par drivers FBNeo).
 2. **Sélection** : TSV `catégorie \t slug \t plateforme \t dossier` ; éditions
    Europe/France d'abord, USA/World sinon.
 3. **Ids** : TSV `slug \t id`, produit une fois via jina sur chaque page de
@@ -130,6 +146,7 @@ python3 scripts/telecharger-jeu.py <plateforme> "<nom du jeu>" [--source <source
 # ex : python3 scripts/telecharger-jeu.py gameboy "tetris"
 #      python3 scripts/telecharger-jeu.py nes "super mario bros 3"
 #      python3 scripts/telecharger-jeu.py nes "a link to the past" --source archiveorg --search-only
+#      python3 scripts/telecharger-jeu.py neogeo "Windjammers" --source archiveorg
 ```
 
 Source par défaut : `planetemu` ; `--source archiveorg` pour archive.org
@@ -139,7 +156,8 @@ Recherche floue dans l'index, résultats groupés par jeu, choix interactif si
 plusieurs correspondances, téléchargement direct si match unique. La version
 préférée est choisie automatiquement (France > Europe > World > USA > Japan).
 Option `--search-only` pour voir les résultats sans télécharger.
-Alias de plateformes : `gb`, `sms`, `md`, `st`, `super-nintendo`.
+Alias de plateformes : `gb`, `sms`, `md`, `st`, `super-nintendo`, `ng`,
+`neo-geo`, `aes`, `mvs`.
 
 ## Pièges connus (détail dans `roms-planetemu.md`)
 
@@ -159,7 +177,7 @@ Alias de plateformes : `gb`, `sms`, `md`, `st`, `super-nintendo`.
 ## Chiffres clés
 
 - Mac : macOS 26.7.3, Apple M3 Max. ES-DE 3.5.0, RetroArch 1.19.1 ; cores
-  Mesen, Snes9x, Genesis Plus GX, PUAE, Hatari, hatariB installés.
+  Mesen, Snes9x, Genesis Plus GX, PUAE, Hatari, hatariB, FBNeo installés.
 - Node v22.23.1 (`~/.local/bin/node`), Chrome 159
   (`/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`).
 - Dépôt : `/Users/roubachof/Dev/AI/retro_gaming` (dépôt Git, branche `main`).
@@ -170,12 +188,13 @@ Alias de plateformes : `gb`, `sms`, `md`, `st`, `super-nintendo`.
 
 | Chemin | Rôle |
 | --- | --- |
-| `scripts/data/planetemu/index-*.tsv` | index complets des machines Planet Emu (dont SMS 700, GB 1 958) |
+| `scripts/data/planetemu/index-*.tsv` | index des machines Planet Emu (dont SMS 700, GB 1 958, Neo Geo filtré 376) |
 | `scripts/data/planetemu/ids-cache.tsv` | cache d'ids Planet Emu alimenté automatiquement |
 | `scripts/data/archiveorg/meta/` | cache de métadonnées archive.org (ignoré par Git) |
 | `scripts/search_engine.py` | moteur de recherche générique (flou, regroupement, version préférée, choix interactif) |
 | `scripts/sources/` | providers de sources : `base.py` (interface `Source`/`Entry`), `planetemu.py`, `archiveorg.py`, `__init__.py` (registre) |
 | `scripts/index-via-jina.py` | reconstruit l'index d'une catégorie via r.jina.ai |
+| `scripts/index-neogeo.py` | reconstruit l'index Neo Geo en filtrant la catégorie FinalBurn Neo avec les drivers FBNeo |
 | `scripts/telecharger-jeu.py` | **recherche floue + téléchargement d'un jeu par son nom, multi-sources** (`--source`, défaut `planetemu`) |
 | `scripts/selection-*.tsv` | salves de téléchargement (catégorie/slug/plateforme/dossier) |
 | `scripts/ids-*.tsv` | cache slug → id |
@@ -184,7 +203,7 @@ Alias de plateformes : `gb`, `sms`, `md`, `st`, `super-nintendo`.
 | `scripts/cdp-download.mjs` | téléchargeur Chrome/CDP idempotent (+ `.m3u` multi-disques) |
 | `scripts/planetemu-cookie.mjs` | diagnostic : cookies du domaine via Chrome |
 | `docs/roms-planetemu.md` | résultats, anatomie du téléchargement, workarounds |
-| `docs/liste-jeux.md` | les cinq listes de jeux |
+| `docs/liste-jeux.md` | les listes de jeux par machine |
 | `docs/suivi-installation.md` | état réel, validation par machine, blocages |
 | `docs/mcp-planetemu.md` | idée de serveur MCP Planet Emu |
 | `docs/adr/` | décisions d'architecture (0001, 0002) |

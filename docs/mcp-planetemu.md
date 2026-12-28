@@ -36,7 +36,7 @@ contournements, et le rendrait réutilisable sur Windows comme sur macOS.
 | `planetemu_search(query, machine?)` | recherche sur `/recherche` du site, filtrée par machine |
 | `planetemu_rom(slug)` | fiche d'une ROM : nom, taille, éditeur, notice DMCA le cas échéant |
 | `planetemu_quota()` | quota restant (`/download/quota`) : pass disponible ou attente |
-| `planetemu_download(slug, dossier)` | télécharge et dézippe dans `~/ROMs/<plateforme>/<jeu>/` (flux quota → pass → token → zip, repli CDP si 403) |
+| `planetemu_download(slug, dossier)` | télécharge dans `~/ROMs/<plateforme>/<jeu>/` et dézippe, sauf les ROM sets Neo Geo conservés `.zip` pour FBNeo (flux quota → pass → token → zip, repli CDP si 403) |
 | `planetemu_salve(selection, ids)` | rejoue une sélection TSV complète, de façon idempotente |
 
 ## Esquisse d'implémentation

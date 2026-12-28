@@ -30,8 +30,8 @@ une autre machine (macOS puis Windows) et rejoué après un ajout de jeux.
 3. **Reproductibilité** : chaque salve de téléchargement est décrite par un
    TSV « sélection » (`catégorie \t slug \t plateforme \t dossier`) doublé
    d'un cache d'identifiants (`slug \t id`). Les scripts
-   ([telecharger-roms.sh](../scripts/telecharger-roms.sh),
-   [cdp-download.mjs](../scripts/cdp-download.mjs)) sont idempotents : un
+   ([telecharger-roms.sh](../../scripts/telecharger-roms.sh),
+   [cdp-download.mjs](../../scripts/cdp-download.mjs)) sont idempotents : un
    dossier déjà peuplé est ignoré, une interruption se reprend sans doublons.
 4. **Éditions** : Europe ou France privilégiée quand elle existe, USA/World
    sinon ; versions crackées ou originales indifférentes au démarrage.
@@ -63,3 +63,21 @@ une autre machine (macOS puis Windows) et rejoué après un ajout de jeux.
   ([mcp-planetemu.md](../mcp-planetemu.md)) centralisera le travail.
 - Le format des TSV et la convention « un dossier par jeu » engagent les
   futures salves : ne pas les casser sans ADR remplaçant.
+
+## Addendum — Neo Geo AES/MVS (2026-12-28)
+
+- Planet Emu range les jeux Neo Geo dans `finalburn-neo-arcade-games`, une
+  catégorie partagée avec d'autres bornes. L'index `index-neogeo.tsv` est donc
+  filtré avec les drivers FBNeo et reconstruit par `scripts/index-neogeo.py`.
+- **Exception à l'extraction systématique** : un ROM set Neo Geo AES/MVS est
+  conservé dans `~/ROMs/neogeo/<Jeu>/` sous son nom `.zip` FBNeo d'origine.
+  Les téléchargeurs valident l'archive avec `unzip -tq` mais ne la dézippent
+  pas et ne créent pas de `.m3u` pour ces sets.
+- Le BIOS `neogeo.zip` est un fichier système séparé, installé dans
+  `~/Documents/RetroArch/system/fbneo/` et exclu du dépôt. Il ne doit pas
+  apparaître comme un jeu dans les résultats de recherche ou dans ES-DE.
+- La collection archive.org `neogeoaesmvscomplete` fournit individuellement les
+  ROM sets des 13 titres retenus dans `Neo Geo AES - MVS/Final Burn Neo romset/`
+  (pas tous les clones de l'index Planet Emu). Elle applique le même filtre de
+  drivers et les mêmes dossiers canoniques pour ces 13 titres ; elle sert de solution de repli
+  lorsque les fichiers Planet Emu sont indisponibles.

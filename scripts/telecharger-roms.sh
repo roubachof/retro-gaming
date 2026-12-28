@@ -6,7 +6,8 @@
 #   ids.tsv       : slug \t id planetemu (cache produit via r.jina.ai, voir docs/roms-planetemu.md)
 #                   Sans ce fichier, l'id est extrait de la page de la ROM (plus lent, plus de requêtes).
 #
-# Idempotent : les jeux déjà téléchargés sont ignorés.
+# Idempotent : les jeux déjà téléchargés sont ignorés. Les ROM sets Neo Geo
+# restent zippés pour FBNeo ; les autres jeux sont dézippés dans leur dossier.
 # Le site (Cloudflare) peut renvoyer 403 « Just a moment... » : le script attend puis réessaie.
 set -u
 BASE="https://www.planetemu.net"
@@ -33,7 +34,13 @@ get_id() { # $1=catégorie $2=slug -> id sur stdout
 while IFS=$'\t' read -r cat slug platform game; do
   [ -z "$cat" ] && continue
   dest="$ROMS/$platform/$game"
-  if [ -d "$dest" ] && [ -n "$(ls -A "$dest" 2>/dev/null)" ]; then
+  if [ "$platform" = "neogeo" ]; then
+    # FBNeo attend le ROM set zippé sous son nom d'origine.
+    if [ -f "$dest/$slug.zip" ]; then
+      echo "SKIP  [$platform/$game] déjà présent" | tee -a "$LOG"
+      continue
+    fi
+  elif [ -d "$dest" ] && [ -n "$(ls -A "$dest" 2>/dev/null)" ]; then
     echo "SKIP  [$platform/$game] déjà présent" | tee -a "$LOG"
     continue
   fi
@@ -49,7 +56,11 @@ while IFS=$'\t' read -r cat slug platform game; do
     sleep 60
   done
   if [ -z "$ok" ]; then echo "ERREUR telechargement: $slug" | tee -a "$LOG"; rm -f "$tmpzip"; continue; fi
-  unzip -o -q "$tmpzip" -d "$dest" && echo "OK  [$platform/$game] $slug" | tee -a "$LOG"
+  if [ "$platform" = "neogeo" ]; then
+    mv "$tmpzip" "$dest/$slug.zip" && echo "OK  [$platform/$game] $slug.zip (archive conservée)" | tee -a "$LOG"
+  else
+    unzip -o -q "$tmpzip" -d "$dest" && echo "OK  [$platform/$game] $slug" | tee -a "$LOG"
+  fi
   rm -f "$tmpzip"
   sleep 2
 done < "$SELECTION"

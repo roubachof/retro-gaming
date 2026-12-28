@@ -30,4 +30,13 @@
         <platform>gameboy</platform>
         <theme>gameboy</theme>
     </system>
+    <system>
+        <name>neogeo</name>
+        <fullname>SNK Neo Geo (AES/MVS)</fullname>
+        <path>%ROMPATH%/neogeo</path>
+        <extension>.7z .7Z .zip .ZIP</extension>
+        <command label="FinalBurn Neo">%EMULATOR_RETROARCH% -L %CORE_RETROARCH%/fbneo_libretro.dylib %ROM%</command>
+        <platform>neogeo</platform>
+        <theme>neogeo</theme>
+    </system>
 </systemList>

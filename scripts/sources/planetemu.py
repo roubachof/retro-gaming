@@ -36,6 +36,7 @@ class PlanetEmuSource(Source):
         "mastersystem": {"cat": "sega-master-system",                                "index": "index-mastersystem.tsv",  "label": "Sega Master System"},
         "amiga":        {"cat": "commodore-amiga-games-adf",                         "index": "index-amiga.tsv",         "label": "Commodore Amiga"},
         "atarist":      {"cat": "atari-st-games-st",                                 "index": "index-atarist.tsv",       "label": "Atari ST"},
+        "neogeo":       {"cat": "finalburn-neo-arcade-games",                        "index": "index-neogeo.tsv",        "label": "SNK Neo Geo (AES/MVS)"},
     }
 
     def platforms(self):
@@ -50,9 +51,15 @@ class PlanetEmuSource(Source):
         cfg = self.PLATFORMS[platform]
         path = DATA / cfg["index"]
         if not path.exists():
+            if platform == "neogeo":
+                reconstruction = f"python3 scripts/index-neogeo.py {path}"
+            else:
+                reconstruction = (
+                    f"python3 scripts/index-via-jina.py {cfg['cat']} {path}"
+                )
             sys.exit(
                 f"Erreur : index introuvable : {path}\n"
-                f"Reconstruire via : python3 scripts/index-via-jina.py {cfg['cat']} {path}"
+                f"Reconstruire via : {reconstruction}"
             )
         entries = []
         for line in path.read_text(encoding="utf-8").splitlines():
@@ -61,7 +68,11 @@ class PlanetEmuSource(Source):
                 # Ignorer les ROMs retirées du site (DMCA) : « Retirée » en fin de nom
                 if "retir" in name.lower():
                     continue
-                entries.append(Entry(id=slug, name=name))
+                entries.append(Entry(
+                    id=slug,
+                    name=name,
+                    data={"romset": slug} if platform == "neogeo" else {},
+                ))
         return entries
 
     # --- identifiants numériques (cache + résolution via r.jina.ai) ---

@@ -191,3 +191,37 @@ ou World ; Link's Awakening en version **FR**) :
 - Tetris Attack
 - Donkey Kong Land
 - Mega Man II
+
+## Neo Geo (AES/MVS)
+
+Sélection emblématique de 13 ROM sets parents FBNeo, sans hacks ni bootlegs
+(champ parent `NULL` et hardware `Neo Geo MVS` vérifiés dans `d_neogeo.cpp`) :
+
+- Metal Slug
+- Metal Slug 2
+- Metal Slug 3
+- The King of Fighters '98
+- The King of Fighters 2002
+- Samurai Shodown II
+- Fatal Fury 3
+- Garou - Mark of the Wolves
+- Art of Fighting 2
+- Super Sidekicks 3
+- Neo Turf Masters
+- Puzzle Bobble (ROM set Neo Geo `pbobblen`, pas le `pbobble` d'une autre borne)
+- **Windjammers** (le jeu de frisbee, ajouté à la demande ; validé par test
+  utilisateur le 2026-12-28)
+
+**Bibliothèque vérifiée : 13/13 ROM sets présents** dans `~/ROMs/neogeo/`
+(taille, intégrité ZIP et CRC des fichiers contre le commit FBNeo `2eec94f` ;
+aucun fichier partiel restant). Windjammers a été validé en jeu par
+l'utilisateur le 2026-12-28 (lancement depuis ES-DE en plein écran sans
+`Cmd + Tab`, Maj droite = Insert Coin, Entrée = Start) ; les autres titres
+restent à tester.
+
+Les archives `.zip` sont conservées telles quelles pour FBNeo dans
+`~/ROMs/neogeo/<Jeu>/`. Le BIOS `neogeo.zip` est installé séparément dans le
+dossier système RetroArch et n'est pas commité. La salve et les identifiants
+Planet Emu sont dans `scripts/selection-roms-neogeo.tsv` et
+`scripts/ids-roms-neogeo.tsv` ; l'acquisition de secours utilise archive.org
+(voir [sources.md](sources.md#neo-geo-aesmvs--rom-sets-et-bios)).

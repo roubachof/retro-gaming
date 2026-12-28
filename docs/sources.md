@@ -12,17 +12,19 @@ python3 scripts/telecharger-jeu.py <plateforme> "<nom du jeu>" [--source <source
 # ex : python3 scripts/telecharger-jeu.py gameboy "tetris"
 #      python3 scripts/telecharger-jeu.py nes "legend of zelda" --source archiveorg
 #      python3 scripts/telecharger-jeu.py snes "f-zero" --source archiveorg --search-only
+#      python3 scripts/telecharger-jeu.py neogeo "Windjammers" --source archiveorg
 ```
 
-Source par défaut : `planetemu`. Les alias de plateformes (`gb`, `sms`,
-`md`, `st`, `super-nintendo`) fonctionnent avec toutes les sources.
+Source par défaut : `planetemu`. Les alias de plateformes (`gb`, `sms`, `md`,
+`st`, `super-nintendo`, `ng`, `neo-geo`, `aes`, `mvs`) sont résolus par le CLI
+lorsque la plateforme est supportée par la source choisie.
 
 ## Sources disponibles
 
 | Source | `--source` | Principe | Plateformes |
 | --- | --- | --- | --- |
-| Planet Emulation | `planetemu` (défaut) | index local par catégorie (`scripts/data/planetemu/`), ids résolus via `r.jina.ai`, téléchargement via `cdp-download.mjs` (Chrome/CDP contre Cloudflare) | les 7 machines du projet |
-| archive.org | `archiveorg` | recherche à la demande via l'API (`advancedsearch.php` puis `metadata/<id>`), filtrage par extension de fichier, téléchargement direct (pas d'anti-bot) | les 7 machines (extensions caractéristiques) |
+| Planet Emulation | `planetemu` (défaut) | index local par catégorie (`scripts/data/planetemu/`), ids résolus via `r.jina.ai`, téléchargement via `cdp-download.mjs` (Chrome/CDP contre Cloudflare) | les 8 machines du projet, dont l'index Neo Geo filtré |
+| archive.org | `archiveorg` | recherche à la demande via l'API (`advancedsearch.php` puis `metadata/<id>`), filtrage par extension, collections de ROM sets pour la Neo Geo, téléchargement direct avec 3 tentatives | les 8 machines (extensions caractéristiques et collection Neo Geo) |
 | Atari ST Public Floppy DB | `flopdb` | index CSV par lettre (`ataristdb.sidecartridge.com/db/<lettre>.csv`) mis en cache (`scripts/data/flopdb/`, ignoré par Git), téléchargement direct des `.ST` | Atari ST uniquement |
 | Amiga 500 Archive | `a500a` | recherche `items.php?search=…` (HTML), download `dl.php?id=…` → zip inspecté avant extraction (`.adf` extraits, `.scp` refusés) | Amiga uniquement |
 
@@ -52,6 +54,32 @@ Trous DMCA comblés via archive.org le 2026-12-28 : **Zelda NES**
 (version (U) Prototype) et **F-Zero SNES** (USA), tous deux validés par
 smoke test RetroArch. Candidats repérés pour *A Link to the Past*
 ((U) [!]) et *Donkey Kong Country*.
+
+## Neo Geo AES/MVS : ROM sets et BIOS
+
+- **Planet Emu** range ces jeux dans `finalburn-neo-arcade-games`, catégorie
+  partagée avec d'autres bornes. `scripts/index-neogeo.py` croise les fiches du
+  site avec les drivers `d_neogeo.cpp` de FBNeo pour produire l'index filtré
+  `scripts/data/planetemu/index-neogeo.tsv` (376 entrées au 2026-12-28).
+  Le générateur épingle le commit FBNeo `2eec94f` (celui du core installé) et
+  échoue si l'un des 13 ROM sets de la sélection manque.
+- **archive.org** interroge directement la collection `neogeoaesmvscomplete`
+  et son répertoire `Neo Geo AES - MVS/Final Burn Neo romset/`, sans télécharger
+  la collection complète. Il applique le même index de drivers (167 ROM sets
+  exposés) et partage les titres canoniques avec le CLI : les 13 jeux de la
+  sélection aboutissent au même dossier avec les deux sources. Les autres titres restent recherchables
+  par leur slug FBNeo (par exemple `mslug4`).
+- Les ROM sets `.zip` sont **conservés sous leur nom d'origine**, validés avec
+  `unzip -tq`, puis déposés dans `~/ROMs/neogeo/<Jeu>/`. Ils ne sont ni extraits
+  ni transformés en `.m3u`. Cette exception vaut pour les deux providers et les
+  deux téléchargeurs Planet Emu.
+- Le BIOS `neogeo.zip` est exclu des résultats de jeux. Pour FBNeo, l'installer
+  dans `~/Documents/RetroArch/system/fbneo/neogeo.zip` ; il reste hors du dépôt.
+- Les téléchargements archive.org sont limités à 500 Mo par fichier et font
+  trois tentatives avec suppression du fichier partiel en cas de coupure.
+- Le 2026-12-28, les fiches Planet Emu répondaient mais les fichiers étaient
+  signalés « introuvables sur le serveur » : archive.org a été utilisé pour
+  l'acquisition. La salve Planet Emu reste rejouable quand le site sera rétabli.
 
 ## Atari ST Public Floppy DB : fonctionnement et limites
 

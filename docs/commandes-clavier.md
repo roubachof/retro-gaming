@@ -169,7 +169,23 @@ est la piste la plus prévisible.
 > sur cette machine. Pour établir une correspondance AZERTY exacte, relever le
 > jeu, la touche machine attendue, la touche Mac pressée et le résultat obtenu.
 
-## 5. Si une commande ne répond pas
+## 5. Neo Geo AES/MVS — FBNeo
+
+FBNeo associe **Coin 1** au bouton libretro **Select** et **Start 1** au bouton
+**Start**. Avec le mapping clavier actuel (`input_player1_select = "rshift"` et
+`input_player1_start = "enter"`), validé par test utilisateur dans Windjammers
+le 2026-12-28 :
+
+| Action Neo Geo | Bouton libretro | Touche Mac actuelle | État |
+| --- | --- | --- | --- |
+| Insérer une pièce (Coin 1) | Select | **Maj droite** | Validé dans Windjammers le 2026-12-28 |
+| Démarrer la partie (Start 1) | Start | **Entrée** | Validé dans Windjammers le 2026-12-28 |
+
+Ne pas changer `input_player1_select` globalement pour un besoin Neo Geo : cette
+touche sert aussi au clavier virtuel PUAE. Utiliser un override propre à
+FBNeo/Neo Geo si un besoin spécifique apparaît.
+
+## 6. Si une commande ne répond pas
 
 1. Vérifier quelle application a le focus : **ES-DE** ou **RetroArch**. Les
    mêmes touches n’y ont pas les mêmes fonctions.

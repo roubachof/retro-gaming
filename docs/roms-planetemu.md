@@ -22,10 +22,13 @@ Les fichiers sont déposés dans la bibliothèque locale `~/ROMs/<plateforme>/`
 | Mega Drive | Sega - Mega Drive - Genesis |
 | Master System | Sega - Master System - Mark III |
 | Game Boy | Nintendo - Game Boy (`/roms/nintendo-game-boy`) |
+| Neo Geo AES/MVS | FinalBurn Neo - Arcade Games (`/roms/finalburn-neo-arcade-games`), index filtré Neo Geo |
 
 Les index complets des catégories (slug → nom affiché) sont reconstruits via
 le proxy `r.jina.ai` quand Cloudflare challenge les pages dynamiques du site
-(voir « Reproduction »).
+(voir « Reproduction »). Pour la Neo Geo, catégorie partagée avec d'autres
+bornes, utiliser `python3 scripts/index-neogeo.py` afin de conserver uniquement
+les drivers Neo Geo de FBNeo.
 
 ## Résultat du téléchargement
 
@@ -143,6 +146,36 @@ Libretro `apple/osx/arm64` dans
 ```bash
 node scripts/cdp-download.mjs scripts/selection-roms-gameboy.tsv scripts/ids-roms-gameboy.tsv
 ```
+
+### Neo Geo AES/MVS (13 ROM sets)
+
+Sélection de 13 titres parents, dont **Windjammers**, détaillée dans
+[liste-jeux.md](liste-jeux.md#neo-geo-aesmvs). Index filtré de 376 fiches :
+`scripts/data/planetemu/index-neogeo.tsv`, reconstruit avec
+`python3 scripts/index-neogeo.py` (commit FBNeo `2eec94f` épinglé, correspondant
+au core installé). Salve et ids Planet Emu :
+`scripts/selection-roms-neogeo.tsv` + `scripts/ids-roms-neogeo.tsv`.
+
+```bash
+node scripts/cdp-download.mjs scripts/selection-roms-neogeo.tsv scripts/ids-roms-neogeo.tsv
+```
+
+**Format particulier** : les ROM sets Neo Geo restent des `.zip` FBNeo dans
+`~/ROMs/neogeo/<Jeu>/` ; les téléchargeurs les valident sans les extraire et ne
+créent pas de `.m3u`. Le core est **FBNeo** et le BIOS `neogeo.zip` doit être
+installé dans `~/Documents/RetroArch/system/fbneo/`, hors du dépôt.
+
+Le 2026-12-28, Planet Emu affichait les fiches mais signalait les fichiers
+« introuvables sur le serveur ». L'acquisition initiale utilise donc les mêmes
+ROM sets individuels dans la collection archive.org `neogeoaesmvscomplete` ;
+usage, limites et commande par nom : [sources.md](sources.md#neo-geo-aesmvs--rom-sets-et-bios).
+
+**Résultat de l'acquisition archive.org : 13/13 ROM sets présents** dans
+`~/ROMs/neogeo/` ; taille, intégrité ZIP et CRC des fichiers validés contre le
+commit FBNeo `2eec94f`, sans fichier partiel restant. Windjammers a été validé
+en jeu par l'utilisateur le 2026-12-28 (lancement depuis ES-DE en plein écran
+sans `Cmd + Tab`, Maj droite = Insert Coin, Entrée = Start) ; les autres titres
+restent à tester.
 
 ### Super Nintendo (28 fichiers SNES)
 

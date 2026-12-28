@@ -14,7 +14,8 @@ Limites assumées (dépôts communautaires, nommage irrégulier) :
   (score_penalty) et le contenu est vérifié après dézippage, le
   téléchargement étant annulé si rien ne correspond ;
 - un jeu multi-disques apparaît comme plusieurs entrées distinctes ;
-- la recherche ne porte que sur les titres d'items (mediatype:software).
+- la recherche ne porte que sur les titres d'items (mediatype:software), sauf
+  pour la Neo Geo qui utilise une collection de ROM sets et conserve les `.zip`.
 """
 
 import json
@@ -29,6 +30,7 @@ import urllib.request
 from pathlib import Path
 
 from .base import Entry, Source
+from .neogeo_data import NEOGEO_ROMSET_TITLES
 
 ROOT = Path(__file__).resolve().parent.parent.parent  # racine du dépôt
 META_CACHE = ROOT / "scripts" / "data" / "archiveorg" / "meta"
@@ -39,6 +41,13 @@ USER_AGENT = "retro-gaming-scripts/1.0 (bibliothèque personnelle de jeux rétro
 
 MAX_ITEMS = 12                 # items inspectés par recherche (métadonnées)
 MAX_SIZE = 500 * 1024 * 1024   # 500 Mo : au-delà, on s'abstient (ISO, vidéo…)
+
+# Neo Geo AES/MVS : les ROM sets FBNeo sont des archives à conserver telles
+# quelles. La collection est interrogée directement car son titre ne contient
+# pas le nom de chaque jeu (contrairement à une recherche archive.org classique).
+NEOGEO_COLLECTION = "neogeoaesmvscomplete"
+NEOGEO_ROMSET_DIR = "Neo Geo AES - MVS/Final Burn Neo romset/"
+NEOGEO_INDEX = ROOT / "scripts" / "data" / "planetemu" / "index-neogeo.tsv"
 
 # Extensions caractéristiques de chaque plateforme. « .zip » est accepté
 # partout : l'extension interne (« X.nes.zip ») ou le contenu après
@@ -51,6 +60,15 @@ PLATFORMS = {
     "mastersystem": {"label": "Sega Master System", "extensions": [".sms", ".zip"]},
     "amiga":        {"label": "Commodore Amiga",    "extensions": [".adf", ".adz", ".ipf", ".zip"]},
     "atarist":      {"label": "Atari ST",           "extensions": [".st", ".stx", ".msa", ".dim", ".zip"]},
+    "neogeo": {
+        "label": "SNK Neo Geo (AES/MVS)",
+        "extensions": [".zip"],
+        "keep_zip": True,
+        "romset_collection": NEOGEO_COLLECTION,
+        "romset_dir": NEOGEO_ROMSET_DIR,
+        "romset_index": NEOGEO_INDEX,
+        "romset_titles": NEOGEO_ROMSET_TITLES,
+    },
 }
 
 # Extensions ROM non ambiguës, y compris hors plateformes du projet : sert
@@ -76,7 +94,12 @@ class ArchiveOrgSource(Source):
         return PLATFORMS
 
     def search(self, query, platform):
-        rom_extensions = tuple(e for e in PLATFORMS[platform]["extensions"] if e != ".zip")
+        cfg = PLATFORMS[platform]
+        if cfg.get("romset_collection"):
+            # Comme Planet Emu pour cette plateforme, on fournit un catalogue
+            # complet : le moteur générique se charge du scoring de `query`.
+            return self._search_romset_collection(cfg)
+        rom_extensions = tuple(e for e in cfg["extensions"] if e != ".zip")
         entries = []
         for identifier in self._search_items(query):
             for f in self._item_files(identifier):
@@ -108,6 +131,53 @@ class ArchiveOrgSource(Source):
                 ))
         return entries
 
+    def _search_romset_collection(self, cfg):
+        """Entrées d'une collection de ROM sets, sans dézipper les archives.
+
+        Utilisé pour la Neo Geo : les noms de fichiers sont des identifiants
+        FBNeo (``mslug.zip``), tandis que les titres lisibles sont fournis par
+        ``romset_titles`` pour les jeux de la sélection du projet.
+        """
+        identifier = cfg["romset_collection"]
+        prefix = cfg["romset_dir"]
+        titles = cfg.get("romset_titles", {})
+        allowed = None
+        index_path = cfg.get("romset_index")
+        if index_path:
+            if not index_path.exists():
+                sys.exit(
+                    f"Erreur : index Neo Geo introuvable : {index_path}\n"
+                    "Reconstruire via : python3 scripts/index-neogeo.py"
+                )
+            # Même filtre de drivers que Planet Emu : ne pas exposer les
+            # archives étrangères à la Neo Geo présentes dans la collection.
+            allowed = {
+                line.split("\t", 1)[0]
+                for line in index_path.read_text(encoding="utf-8").splitlines()
+                if "\t" in line
+            }
+        entries = []
+        for f in self._item_files(identifier):
+            filename = f.get("name", "")
+            if not filename.startswith(prefix) or not filename.lower().endswith(".zip"):
+                continue
+            slug = Path(filename).name[:-4]
+            if slug.lower() == "neogeo":
+                continue  # BIOS système, pas un jeu à afficher dans ES-DE
+            if allowed is not None and slug not in allowed:
+                continue
+            entries.append(Entry(
+                id=f"{identifier}/{filename}",
+                name=titles.get(slug, slug),
+                data={
+                    "identifier": identifier,
+                    "filename": filename,
+                    "size": int(f.get("size") or 0),
+                    "romset": slug,
+                },
+            ))
+        return entries
+
     @staticmethod
     def _inner_extension(filename):
         """Extension interne d'un zip (« X.nes.zip » → « .nes »), sinon « »."""
@@ -129,14 +199,22 @@ class ArchiveOrgSource(Source):
 
     def download(self, entry, platform, folder):
         dest = ROMS / platform / folder
-        # Idempotence : destination déjà peuplée → on ignore.
-        if dest.exists() and any(p.suffix != ".m3u" for p in dest.iterdir()):
-            print(f"SKIP  [{platform}/{folder}] déjà présent")
-            return True
-
         identifier = entry.data["identifier"]
         filename = entry.data["filename"]
         size = entry.data.get("size", 0)
+        keep_zip = PLATFORMS[platform].get("keep_zip", False)
+        target = dest / (Path(filename).name if keep_zip else filename)
+
+        # Idempotence : pour un ROM set, seul le fichier attendu compte ; pour
+        # les autres plateformes, conserver le comportement « dossier peuplé ».
+        if keep_zip:
+            if target.exists():
+                print(f"SKIP  [{platform}/{folder}] déjà présent")
+                return True
+        elif dest.exists() and any(p.suffix != ".m3u" for p in dest.iterdir()):
+            print(f"SKIP  [{platform}/{folder}] déjà présent")
+            return True
+
         if size > MAX_SIZE:
             print(f"ERREUR : {filename} fait {size / 1048576:.0f} Mo "
                   f"(> {MAX_SIZE // 1048576} Mo), téléchargement annulé.")
@@ -148,25 +226,62 @@ class ArchiveOrgSource(Source):
 
         req = urllib.request.Request(url, headers={"User-Agent": USER_AGENT})
         tmp_path = None
-        try:
-            with urllib.request.urlopen(req, timeout=300) as r:
-                with tempfile.NamedTemporaryFile(delete=False) as tmp:
-                    shutil.copyfileobj(r, tmp)
-                    tmp_path = Path(tmp.name)
-        except Exception as e:
-            print(f"ERREUR téléchargement : {e}")
-            return False
-        if tmp_path.stat().st_size == 0:
+        for attempt in range(1, 4):
+            try:
+                with urllib.request.urlopen(req, timeout=300) as r:
+                    with tempfile.NamedTemporaryFile(delete=False) as tmp:
+                        tmp_path = Path(tmp.name)
+                        shutil.copyfileobj(r, tmp)
+                break
+            except Exception as e:
+                # Une connexion archive.org peut être réinitialisée en cours
+                # de flux. Ne jamais conserver le fichier partiel et réessayer
+                # avec un nouveau fichier temporaire.
+                if tmp_path is not None:
+                    tmp_path.unlink(missing_ok=True)
+                    tmp_path = None
+                if attempt == 3:
+                    print(f"ERREUR téléchargement après 3 tentatives : {e}")
+                    return False
+                print(f"ERREUR téléchargement (tentative {attempt}/3) : {e} ; nouvel essai…")
+                time.sleep(attempt * 2)
+        downloaded_size = tmp_path.stat().st_size
+        if downloaded_size == 0:
             print("ERREUR téléchargement : fichier vide.")
             tmp_path.unlink(missing_ok=True)
             return False
+        if keep_zip and size and downloaded_size != size:
+            print(f"ERREUR : taille inattendue pour {filename} "
+                  f"({downloaded_size} octets au lieu de {size}).")
+            tmp_path.unlink(missing_ok=True)
+            try:
+                dest.rmdir()
+            except OSError:
+                pass
+            return False
 
         try:
-            if filename.lower().endswith(".zip"):
+            if filename.lower().endswith(".zip") and not keep_zip:
                 return self._extract_zip(tmp_path, dest, platform, folder, filename)
-            shutil.move(str(tmp_path), dest / filename)
-            (dest / filename).chmod(0o644)  # le fichier temporaire est en 0600
-            print(f"OK  [{platform}/{folder}] {filename}")
+            if keep_zip:
+                if not filename.lower().endswith(".zip"):
+                    print(f"ERREUR : {filename} n'est pas une archive ROM set.")
+                    return False
+                # FBNeo attend le ROM set zippé et son nom d'origine : ne pas
+                # l'extraire comme les ROMs des autres plateformes.
+                t = subprocess.run(["unzip", "-tq", str(tmp_path)], capture_output=True)
+                if t.returncode != 0:
+                    print(f"ERREUR : archive invalide ({filename})")
+                    try:
+                        dest.rmdir()
+                    except OSError:
+                        pass
+                    return False
+            target.parent.mkdir(parents=True, exist_ok=True)
+            shutil.move(str(tmp_path), target)
+            target.chmod(0o644)  # le fichier temporaire est en 0600
+            suffix = " (archive conservée)" if keep_zip else ""
+            print(f"OK  [{platform}/{folder}] {target.name}{suffix}")
             return True
         finally:
             tmp_path.unlink(missing_ok=True)

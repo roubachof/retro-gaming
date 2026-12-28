@@ -1,7 +1,8 @@
 # Ma collection de jeux rétro
 
 Un espace pour retrouver et lancer simplement mes jeux préférés sur Atari ST,
-Amiga, Super Nintendo, NES, Mega Drive, Master System et Game Boy.
+Amiga, Super Nintendo, NES, Mega Drive, Master System, Game Boy et Neo Geo
+(AES/MVS).
 
 Le projet vise d'abord une installation sur macOS, puis une utilisation sur
 Windows lorsque celle-ci aura été testée.
@@ -24,10 +25,12 @@ Windows lorsque celle-ci aura été testée.
 
 L'architecture est validée. ES-DE est installé et a été lancé sur le Mac ;
 RetroArch était déjà présent et a été conservé. Les modules d'émulation sont
-installés (dont gambatte pour la Game Boy). Un démarrage automatique d'un jeu
-Atari a été essayé, et un smoke test de lancement (RetroArch en CLI) a été
-fait pour les sept machines ; l'intégration complète dans ES-DE, les manettes
-et les sauvegardes restent à valider.
+installés (dont gambatte pour la Game Boy et FBNeo pour la Neo Geo). Un
+démarrage automatique d'un jeu Atari a été essayé, et un smoke test de
+lancement (RetroArch en CLI) a été fait pour les sept machines historiques ;
+Windjammers (Neo Geo) a ensuite été validé par un test utilisateur, y compris
+son lancement depuis ES-DE en plein écran et ses commandes clavier. Les autres
+jeux, les manettes et les sauvegardes restent à valider.
 
 Le fichier `.gitignore` exclut les dossiers de jeux, fichiers système et
 sauvegardes, ainsi que plusieurs formats courants. Il ne garantit pas à lui seul

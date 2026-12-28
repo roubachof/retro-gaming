@@ -42,6 +42,9 @@ le nécessite. Voir
 | Super Nintendo | macOS | Choix du module et configuration de la manette. |
 | NES | macOS | Choix du module et configuration de la manette. |
 | Mega Drive | macOS | Choix du module et configuration de la manette. |
+| Master System | macOS | Module Genesis Plus GX et configuration de la manette. |
+| Game Boy | macOS | Module gambatte et configuration de la manette. |
+| Neo Geo (AES/MVS) | macOS | ROM sets `.zip` FBNeo et BIOS `neogeo.zip` ; Windjammers validé, autres jeux à tester. |
 
 Windows est une deuxième cible, à valider séparément : chemins, installation,
 modules et périphériques peuvent différer. Une même organisation de bibliothèque
@@ -51,6 +54,8 @@ seront directement interchangeables.
 ## Organisation visée
 
 - Conserver les jeux par machine dans un dossier choisi lors de l'installation.
+- Pour la Neo Geo, conserver chaque ROM set `.zip` FBNeo dans son dossier de jeu,
+  sans l'extraire, et installer le BIOS séparément dans le dossier système.
 - Distinguer les jeux, les fichiers système, les sauvegardes et la configuration.
 - Documenter les chemins réellement utilisés sur chaque plateforme, sans imposer
   de chemin propre à un ordinateur dans les documents partagés.
@@ -68,7 +73,7 @@ protection ne couvre pas nécessairement tous les formats.
 
 ## Critères de réussite
 
-1. Sur macOS, lancer au moins un jeu personnel pour chacune des cinq machines
+1. Sur macOS, lancer au moins un jeu personnel pour chacune des huit machines
    depuis une interface commune.
 2. Vérifier les commandes et une sauvegarde adaptée à chaque jeu testé.
 3. Documenter les étapes et les fichiers nécessaires pour reproduire le résultat.

@@ -13,9 +13,10 @@ les sauvegardes et le lancement depuis ES-DE restent à valider.
 Mac identifié : macOS 26.7.3, Apple M3 Max (Apple Silicon), environ 42 Gio
 disponibles au moment de la vérification. Manettes Microsoft Xbox datant
 approximativement de 2007 disponibles ; modèle et connexion à vérifier.
-Les modules Apple Silicon Mesen, Snes9x, Genesis Plus GX, PUAE, Hatari et
-hatariB ont été installés depuis les compilations nocturnes officielles de
-Libretro, sans remplacer de module existant. Seul hatariB a été essayé.
+Les modules Apple Silicon Mesen, Snes9x, Genesis Plus GX, PUAE, Hatari,
+hatariB et FBNeo ont été installés depuis les compilations nocturnes officielles
+de Libretro, sans remplacer de module existant. Seul hatariB a été essayé lors
+de cette première vague ; Windjammers/FBNeo a ensuite été testé par l'utilisateur.
 
 La bibliothèque existante est dans `~/ROMs`. RetroArch utilise les dossiers
 `~/Documents/RetroArch/system`, `~/Documents/RetroArch/saves` et
@@ -30,6 +31,11 @@ Planet Emulation dans `~/ROMs` ; détail des versions dans
 (version USA) ; Metroid (NES) reste à obtenir (DMCA). L'architecture
 multi-sources est décrite dans [sources.md](sources.md) (ADR 0003) ; les
 lancements ne sont pas encore tous testés.
+
+La sélection **Neo Geo AES/MVS** compte **13/13 ROM sets** dans `~/ROMs/neogeo/`,
+acquis via archive.org pendant l'indisponibilité des fichiers Planet Emu. Leur
+taille, leur intégrité ZIP et les CRC de chaque fichier ont été validés contre
+le commit FBNeo `2eec94f` ; le core et le BIOS sont installés.
 
 ## Parcours prévu
 
@@ -67,11 +73,14 @@ chemins personnels ou de fichiers locaux dans un dépôt partagé.
 | Mega Drive | Sonic The Hedgehog / `.md` | RetroArch + Genesis Plus GX : lancé sans erreur (smoke test 2026-12-27) ; ES-DE non testé | Non testé | Non testé | |
 | Master System | Rastan / `.sms` | RetroArch + Genesis Plus GX : lancé sans erreur (smoke test 2026-12-27) ; ES-DE non testé | Non testé | Non testé | Core : Genesis Plus GX (déjà installé) ; entrée `es_systems.xml` ajoutée. |
 | Game Boy | Tetris / `.gb` | RetroArch + gambatte : lancé sans erreur (smoke test 2026-12-27) ; ES-DE non testé | Non testé | Non testé | gambatte installé (nightlies Libretro) ; entrée `es_systems.xml` ajoutée. |
+| Neo Geo AES/MVS | Windjammers / `.zip` (`wjammers`) | **Validé par test utilisateur le 2026-12-28**, y compris depuis ES-DE avec plein écran automatique sans `Cmd + Tab` | **Validées le 2026-12-28** : Maj droite = Insert Coin, Entrée = Start | Non testé | Core FBNeo arm64 et BIOS `system/fbneo/neogeo.zip` installés. **13/13 ROM sets présents**, taille, ZIP et CRC validés contre le commit `2eec94f` ; aucun fichier partiel restant. |
 
 Smoke test = lancement en CLI (`RetroArch -L <core> <rom>`), processus vivant
 15 s avec rendu Vulkan et aucune ligne d'erreur ; le jeu lui-même (image,
 son, commandes, sauvegarde) n'a pas été validé visuellement, à l'exception de
-l'Amiga (Alien Breed validé visuellement le 2026-12-27). ES-DE 3.5.0 se
+l'Amiga (Alien Breed validé visuellement le 2026-12-27) et de Neo Geo
+(Windjammers validé par l'utilisateur le 2026-12-28, avec lancement depuis
+ES-DE en plein écran et commandes Maj droite/Entrée). ES-DE 3.5.0 se
 lance en fenêtre via `open -a ES-DE --args --resolution 1280 800` (le
 binaire direct `ES-DE.app/Contents/MacOS/ES-DE` abort hors LaunchServices) ;
 le lancement des autres jeux *depuis* ES-DE reste à tester.
@@ -83,6 +92,9 @@ reste vide (« aucun OS »). Corrigé le 2026-12-27 en installant
 de [KickSlopStart](https://github.com/Thaolia/KickSlopStart) v0.2.73 —
 réimplémentation open source du Kickstart 1.3. Les autres cores (Mesen, Snes9x,
 Genesis Plus GX, gambatte, hatariB) n'exigent aucun BIOS/fichier système.
+**Exception Neo Geo** : FBNeo exige `neogeo.zip`, installé le 2026-12-28 dans
+`~/Documents/RetroArch/system/fbneo/` (archive valide, 1 950 045 octets), et non
+dans les dossiers de jeux ni dans le dépôt.
 
 La validation ci-dessus concerne macOS. Ajouter les résultats Windows
 séparément quand les essais commenceront.
@@ -107,6 +119,13 @@ mode* (`video_fullscreen = "true"`) est nécessaire pour qu'ES-DE bascule
 automatiquement vers la fenêtre de l'émulateur. Elle a été activée le
 2026-12-28 ; le lancement d'U.N. Squadron depuis ES-DE a alors été validé sans
 `Cmd + Tab`. En mode fenêtré, `Cmd + Tab` reste un contournement.
+
+Pendant les essais Neo Geo, des configurations temporaires ont été enregistrées
+par RetroArch et avaient repassé ces deux options à `false`. Elles ont été
+rétablies à `true` le 2026-12-28 (`video_fullscreen` et
+`video_windowed_fullscreen`), sans toucher aux autres réglages. Le lancement de
+Windjammers depuis ES-DE en plein écran sans `Cmd + Tab` a ensuite été validé
+par l'utilisateur le 2026-12-28.
 
 La compatibilité des autres jeux et des manettes ainsi que les fichiers système
 nécessaires pour l'Amiga restent à vérifier. Les choix structurants sont

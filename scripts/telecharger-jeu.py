@@ -10,6 +10,7 @@
 #   python3 scripts/telecharger-jeu.py nes "super mario bros 3"
 #   python3 scripts/telecharger-jeu.py nes "legend of zelda" --source archiveorg
 #   python3 scripts/telecharger-jeu.py snes "secret of mana" --search-only
+#   python3 scripts/telecharger-jeu.py neogeo "Windjammers" --source archiveorg
 #
 # Fonctionnement :
 #   1. La source fournit des entrées candidates (index local pour Planet
@@ -33,6 +34,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import search_engine as se
 from sources import get_source, list_sources
+from sources.neogeo_data import NEOGEO_ROMSET_TITLES
 
 ROMS = Path.home() / "ROMs"
 DEFAULT_SOURCE = "planetemu"
@@ -43,7 +45,19 @@ ALIASES = {
     "md": "megadrive", "mega-drive": "megadrive", "genesis": "megadrive",
     "super-nintendo": "snes",
     "atari-st": "atarist", "st": "atarist",
+    "neo-geo": "neogeo", "neo geo": "neogeo", "ng": "neogeo",
+    "aes": "neogeo", "mvs": "neogeo",
 }
+
+
+def safe_folder_name(display, platform=None, entry=None):
+    """Dossier canonique et sans séparateurs de chemin."""
+    if platform == "neogeo" and entry is not None:
+        canonical = NEOGEO_ROMSET_TITLES.get(entry.data.get("romset"))
+        if canonical:
+            return canonical
+    folder = (se.base_name(display) or display).replace("/", "-").replace("\\", "-").strip()
+    return folder if folder not in ("", ".", "..") else "Jeu"
 
 
 def print_help(source):
@@ -87,6 +101,7 @@ EXEMPLES
   python3 scripts/telecharger-jeu.py nes "super mario bros 3"
   python3 scripts/telecharger-jeu.py nes "legend of zelda" --source archiveorg
   python3 scripts/telecharger-jeu.py snes "secret of mana" --search-only
+  python3 scripts/telecharger-jeu.py neogeo "Windjammers" --source archiveorg
 
 FONCTIONNEMENT
   • Recherche floue (casse, accents, typos tolérés)
@@ -188,11 +203,11 @@ def main():
         print(f"\nSlug : {entry_id}")
         return
 
-    folder = se.base_name(name) or name
+    entry = next(e for e in entries if e.id == entry_id)
+    folder = safe_folder_name(name, platform, entry)
     dest = ROMS / platform / folder
     print(f"Destination : {dest}")
 
-    entry = next(e for e in entries if e.id == entry_id)
     ok = source.download(entry, platform, folder)
     if ok:
         print(f"\nTerminé : {dest}")
